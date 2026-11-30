@@ -17,6 +17,8 @@ public class PlayerVidas : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (GameManager.JuegoBloqueado) return;
+
         if (tiempoInvulnerable > 0f)
         {
             tiempoInvulnerable -= Time.deltaTime;
@@ -28,12 +30,12 @@ public class PlayerVidas : MonoBehaviour
     /// </summary>
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Enemy"))
+        if (collision.gameObject.CompareTag(Constantes.ENEMYTAG))
         {
             PerderVida();
         }
     }
-        private void OnCollisionStay2D(Collision2D collision)
+    private void OnCollisionStay2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag(Constantes.ENEMYTAG))
         {
@@ -46,7 +48,7 @@ public class PlayerVidas : MonoBehaviour
     /// </summary>
     void PerderVida()
     {
-        if (tiempoInvulnerable > 0f || vidas <= 0) return;
+        if (GameManager.JuegoBloqueado || tiempoInvulnerable > 0f || vidas <= 0) return;
 
         vidas = Mathf.Max(vidas - 1, 0);
         tiempoInvulnerable = Constantes.TIEMPOINVULNERABLE;
