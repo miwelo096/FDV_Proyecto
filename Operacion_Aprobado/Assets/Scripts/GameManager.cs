@@ -46,7 +46,7 @@ public class GameManager : MonoBehaviour
 
         mainScene.SetActive(true);
     }
-    
+
     private void Update()
     {
         if (mostrandoPanelCompletado && temporizadorCierre > 0f)
@@ -56,12 +56,7 @@ public class GameManager : MonoBehaviour
             if (temporizadorCierre <= 0f)
             {
                 mostrandoPanelCompletado = false;
-                
-                if (escenaPuzzleActual.IsValid() && escenaPuzzleActual.isLoaded)
-                {
-                    Scene escena = escenaPuzzleActual;
-                    escenaPuzzleActual = default;
-                }
+                escenaPuzzleActual = default;
             }
         }
     }
@@ -89,7 +84,7 @@ public class GameManager : MonoBehaviour
             }
         }
     }
-    
+
     private void OnEnable()
     {
         SceneManager.sceneLoaded += PrepararInterfazPuzzle;
@@ -100,6 +95,12 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= PrepararInterfazPuzzle;
         SceneManager.sceneLoaded -= CargarGuardados;
+    }
+
+    private void OnDestroy()
+    {
+        InPuzzle = false;
+        cerrandoPuzzle = false;
     }
 
     private void PrepararInterfazPuzzle(Scene escena, LoadSceneMode modo)
@@ -198,17 +199,17 @@ public class GameManager : MonoBehaviour
         if (gm == null || !gm.isActiveAndEnabled) return;
 
         gm.escenaPuzzleActual = escenaPuzzle;
-        gm.mostrandoPanelCompletado = true; 
+        gm.mostrandoPanelCompletado = true;
         gm.temporizadorCierre = autoCerrarSegundos;
     }
 
     // Dibuja el texto directamente en pantalla sin fondo
     private void OnGUI()
     {
-        if (!mostrandoPanelCompletado || !InPuzzle) return; 
+        if (!mostrandoPanelCompletado || !InPuzzle) return;
 
         GUIStyle style = new GUIStyle();
-        style.fontSize = Screen.height / 10; 
+        style.fontSize = Screen.height / 10;
         style.alignment = TextAnchor.MiddleCenter;
         style.fontStyle = FontStyle.Bold;
         style.normal.textColor = new Color(1f, 0.8f, 0f);
@@ -264,6 +265,7 @@ public class GameManager : MonoBehaviour
                     {
                         gm.mostrandoPanelCompletado = false;
                         gm.temporizadorCierre = 0f;
+                        gm.escenaPuzzleActual = default;
                     }
 
                     if (gm != null && gm.mainScene != null)
