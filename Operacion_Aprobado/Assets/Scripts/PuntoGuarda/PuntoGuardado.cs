@@ -6,7 +6,7 @@ using System.Collections.Generic;
 public class PuntoGuardado : MonoBehaviour, IInteractuable
 {
     [Header("Interacción Visual")]
-    [SerializeField] 
+    [SerializeField]
     private GameObject _canvasInteraccion;
 
     [Header("UI de Guardado")]
@@ -15,18 +15,23 @@ public class PuntoGuardado : MonoBehaviour, IInteractuable
     [SerializeField] private GameObject ButtonPrefab; // Prefab de botón para cada guardado
     [SerializeField] private Button newSaveButton;    // Botón "Nuevo guardado"
 
-    public static bool IsPuntoGuardadoOpen = false;
+    public static bool IsPuntoGuardadoOpen { get; private set; }
+    private bool menuAbiertoPorEstePunto;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ReiniciarEstado()
+    {
+        IsPuntoGuardadoOpen = false;
+    }
 
     private void Start()
     {
-        IsPuntoGuardadoOpen = false;
-
         GameAsserts.IsValidReference(PanelGuardado, $"PanelGuardado ({name})");
         GameAsserts.IsValidReference(ListaDeGuardados, $"ListaDeGuardados ({name})");
         GameAsserts.IsValidReference(ButtonPrefab, $"ButtonPrefab ({name})");
         GameAsserts.IsValidReference(newSaveButton, $"newSaveButton ({name})");
 
-        PanelGuardado.SetActive(false);
+        if (PanelGuardado != null) PanelGuardado.SetActive(false);
     }
 
     public GameObject canvasInteraccion
@@ -51,16 +56,21 @@ public class PuntoGuardado : MonoBehaviour, IInteractuable
     void OnDisable()
     {
         InputManager.OnClosePressed -= CloseSaveMenu;
+        CloseSaveMenu();
     }
 
     private void OpenSaveMenu()
     {
-        if (PanelGuardado == null)
+        if (!isActiveAndEnabled || GameManager.JuegoBloqueado) return;
+
+        if (PanelGuardado == null || ListaDeGuardados == null || ButtonPrefab == null ||
+            SaveManager.Instance == null)
         {
-            Debug.LogWarning("Asigna el panel de UI en el inspector.");
+            Debug.LogError("PuntoGuardado: faltan referencias de UI o un SaveManager activo.", this);
             return;
         }
 
+        menuAbiertoPorEstePunto = true;
         IsPuntoGuardadoOpen = true;
         PanelGuardado.SetActive(true);
 
@@ -71,15 +81,25 @@ public class PuntoGuardado : MonoBehaviour, IInteractuable
 
     private void CloseSaveMenu()
     {
+        if (!menuAbiertoPorEstePunto) return;
+
+        menuAbiertoPorEstePunto = false;
         if (PanelGuardado != null) PanelGuardado.SetActive(false);
         IsPuntoGuardadoOpen = false;
-        if (_canvasInteraccion != null) _canvasInteraccion.SetActive(true);
+        if (_canvasInteraccion != null) _canvasInteraccion.SetActive(false);
         GameManager.AplicarEstadoGlobal();
     }
 
     // Rellena la lista de guardados existentes para poder sobrescribir
     private void RefreshSaveList()
     {
+        if (SaveManager.Instance == null || ListaDeGuardados == null || ButtonPrefab == null)
+        {
+            Debug.LogError("PuntoGuardado: no se puede mostrar la lista de guardados.", this);
+            CloseSaveMenu();
+            return;
+        }
+
         // Limpiar botones anteriores
         foreach (Transform child in ListaDeGuardados)
             Destroy(child.gameObject);
@@ -110,6 +130,8 @@ public class PuntoGuardado : MonoBehaviour, IInteractuable
 
     public void OnClickNewSave()
     {
+        if (!menuAbiertoPorEstePunto || SaveManager.Instance == null) return;
+
         // Genera un nombre automático o pídelo por InputField
         string newName = "Guardado " + (SaveManager.Instance.allSaves.Count + 1);
         ClaseSave created = SaveManager.Instance.NuevoSave(newName);
@@ -127,18 +149,20 @@ public class PuntoGuardado : MonoBehaviour, IInteractuable
 
     public void OnClickOverwrite(ClaseSave oldSave)
     {
+        if (!menuAbiertoPorEstePunto || SaveManager.Instance == null || oldSave == null) return;
+
         SaveManager.Instance.SobreescribirSave(oldSave);
         Debug.Log($"Partida sobrescrita: {oldSave.saveName}");
         CloseSaveMenu();
     }
-    
+
     public void OnClickCloseMenu()
     {
         CloseSaveMenu();
     }
     public void OnClickDeleteAllSaves()
     {
-        if (SaveManager.Instance == null) return;
+        if (!menuAbiertoPorEstePunto || SaveManager.Instance == null) return;
         SaveManager.Instance.DeleteAllSaves();
         RefreshSaveList();
         Debug.Log("Se han borrado todos los guardados.");

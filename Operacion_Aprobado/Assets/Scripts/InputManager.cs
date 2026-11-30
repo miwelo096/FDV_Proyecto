@@ -133,6 +133,7 @@ public class InputManager : MonoBehaviour
         if (accionCerrar.WasPressedThisFrame())
         {
             OnClosePressed?.Invoke();
+            return;
         }
 
         if (GameManager.JuegoBloqueado) return;
