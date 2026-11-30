@@ -1648,6 +1648,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inventario
   interfaz: {fileID: 1156922703}
   prefabObjetoCaido: {fileID: 7350093368411976363, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
+  objetosIniciales: []
 --- !u!114 &105033143
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3711,6 +3712,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
   pausePanel: {fileID: 724422468}
+  inventarioMenu: {fileID: 0}
+  loadMenu: {fileID: 0}
 --- !u!4 &975044177
 Transform:
   m_ObjectHideFlags: 0
@@ -3876,6 +3879,10 @@ MonoBehaviour:
   prefabInterfazObjeto: {fileID: 1565493569169607503, guid: 4172c4386b8f046879223d2a0632b5e2, type: 3}
   inventario: {fileID: 105033142}
   padre: {fileID: 1253805250}
+  textoTitulo: {fileID: 0}
+  textoDescripcion: {fileID: 0}
+  contenedorBotonesOpciones: {fileID: 0}
+  prefabBotonOpcion: {fileID: 0}
   interfazInventario: []
 --- !u!114 &1156922704
 MonoBehaviour:

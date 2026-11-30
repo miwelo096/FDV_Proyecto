@@ -24,7 +24,7 @@ public static class Constantes
 
     // Escenas
     public const string ESCENAINICIO = "InicioScene";
-    public const string ESCENAPRINCIPAL = "SampleScene";
+    public const string ESCENAPRINCIPAL = "LevelScene";
     public const string ESCENATEST = "testScene";
     public const string ESCENADRACO = "PuzzleDracoScene";
     public const string ESCENAEDUROAM = "EduroamScene";
