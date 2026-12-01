@@ -45,10 +45,10 @@ public class MenuInicio : MonoBehaviour
     public void OnClickStartGame()
     {
         Debug.Log("Iniciando nueva partida...");
-        
+
         // Nos aseguramos de que no haya un guardado pendiente de cargar
-        if (SaveManager.Instance != null) SaveManager.Instance.CancelarCargaPendiente(); 
-        
+        if (SaveManager.Instance != null) SaveManager.Instance.CancelarCargaPendiente();
+
         SaveManager.objetosRecogidos.Clear();
         SceneManager.LoadScene(Constantes.ESCENAPRINCIPAL); // Cargamos la escena del juego
     }
@@ -82,38 +82,15 @@ public class MenuInicio : MonoBehaviour
 
     private void RellenarListaDeCarga()
     {
-        // Limpiamos botones anteriores
-        foreach (Transform child in contenedorListaLoad)
-            Destroy(child.gameObject);
-
-        List<ClaseSave> saves = SaveManager.Instance.allSaves;
-
-        // Creamos un botón por cada guardado
-        foreach (ClaseSave save in saves)
-        {
-            GameObject btnObj = Instantiate(prefabBotonGuardado, contenedorListaLoad);
-
-            TMP_Text txt = btnObj.GetComponentInChildren<TMP_Text>();
-            if (txt != null)
-            {
-                string fechaCorta = save.date;
-                if (fechaCorta.Length > 16) fechaCorta = fechaCorta.Substring(0, 16);
-                txt.text = $"{save.saveName}\n{fechaCorta}";
-            }
-
-            Button btn = btnObj.GetComponent<Button>();
-            if (btn != null)
-            {
-                ClaseSave captured = save;
-                btn.onClick.AddListener(() => CargarPartidaSeleccionada(captured));
-            }
-        }
+        if (SaveManager.Instance == null) return;
+        ListaGuardadosUI.Rellenar(contenedorListaLoad, prefabBotonGuardado,
+            SaveManager.Instance.allSaves, CargarPartidaSeleccionada);
     }
 
     private void CargarPartidaSeleccionada(ClaseSave save)
     {
         Debug.Log($"Cargando partida: {save.saveName}");
-        
+
         if (SaveManager.Instance != null)
         {
             SaveManager.Instance.LoadSave(save);

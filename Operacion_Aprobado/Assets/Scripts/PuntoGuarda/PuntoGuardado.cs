@@ -99,31 +99,10 @@ public class PuntoGuardado : MonoBehaviour, IInteractuable
             CloseSaveMenu();
             return;
         }
-
-        // Limpiar botones anteriores
-        foreach (Transform child in ListaDeGuardados)
-            Destroy(child.gameObject);
-
-        List<ClaseSave> saves = SaveManager.Instance.allSaves;
-
         if (newSaveButton != null)
-            newSaveButton.interactable = saves.Count < SaveManager.Instance.maxSaves;
-
-        foreach (ClaseSave save in saves)
-        {
-            GameObject btnObj = Instantiate(ButtonPrefab, ListaDeGuardados);
-
-            TMP_Text txt = btnObj.GetComponentInChildren<TMP_Text>();
-            if (txt != null)
-                txt.text = $"{save.saveName}\n{save.date}";
-
-            Button btn = btnObj.GetComponent<Button>();
-            if (btn != null)
-            {
-                ClaseSave captured = save; // captura local para el closure
-                btn.onClick.AddListener(() => OnClickOverwrite(captured));
-            }
-        }
+            newSaveButton.interactable = SaveManager.Instance.allSaves.Count < SaveManager.Instance.maxSaves;
+        ListaGuardadosUI.Rellenar(ListaDeGuardados, ButtonPrefab,
+            SaveManager.Instance.allSaves, OnClickOverwrite);
     }
 
     // Métodos de los botones
