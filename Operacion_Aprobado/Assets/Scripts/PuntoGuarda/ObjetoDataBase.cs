@@ -10,32 +10,55 @@ public class ObjetoDataBase : MonoBehaviour
 
     private Dictionary<string, Objeto> cache;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ReiniciarEstado()
+    {
+        Instance = null;
+    }
+
     private void Awake()
     {
         // Patrón Singleton para que sobreviva entre escenas
-        if (Instance != null && Instance != this) 
-        { 
-            Destroy(gameObject); 
-            return; 
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
         }
-        
+
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
         // Construimos el diccionario para búsquedas instantáneas
         cache = new Dictionary<string, Objeto>();
+        if (todosLosObjetos == null)
+        {
+            Debug.LogError("ObjetoDataBase: falta la lista de objetos.", this);
+            return;
+        }
         foreach (Objeto obj in todosLosObjetos)
         {
-            if (obj != null && !cache.ContainsKey(obj.id))
+            if (obj == null || string.IsNullOrWhiteSpace(obj.id))
             {
-                cache.Add(obj.id, obj);
+                Debug.LogWarning("ObjetoDataBase: se ignora un objeto nulo o sin identificador.", this);
+                continue;
             }
+            if (cache.ContainsKey(obj.id))
+            {
+                Debug.LogWarning($"ObjetoDataBase: identificador repetido '{obj.id}'.", this);
+                continue;
+            }
+            cache.Add(obj.id, obj);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     public Objeto GetById(string id)
     {
-        if (cache == null) return null;
+        if (cache == null || string.IsNullOrWhiteSpace(id)) return null;
         return cache.TryGetValue(id, out Objeto obj) ? obj : null;
     }
 }

@@ -77,8 +77,6 @@ public class SaveManager : MonoBehaviour
             return;
         }
 
-        objetosRecogidos.Clear();
-        objetosRecogidos.AddRange(data.objetosRecogidos);
         pendingLoad = data;
         try
         {
@@ -94,68 +92,47 @@ public class SaveManager : MonoBehaviour
 
     public void ApplyPendingLoad()
     {
-        if (pendingLoad == null) return;
+        if (pendingLoad == null || SceneManager.GetActiveScene().name != pendingLoad.sceneName)
+            return;
 
         ClaseSave data = pendingLoad;
         pendingLoad = null;
 
-        Debug.Log($"CARGANDO: Posición={data.playerPosicion}, Vidas={data.playerVidas}, Estado={data.playerEstado}");
-        Debug.Log($"Objetos recogidos en el save: {data.objetosRecogidos.Count}");
-        Debug.Log("Llamando a EliminarObjetosRecogidos...");
-        EliminarObjetosRecogidos(data.objetosRecogidos);
-        Debug.Log("EliminarObjetosRecogidos terminado.");
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null)
+        if (ObjetoDataBase.Instance == null)
         {
-            // Posición
-            player.transform.position = data.playerPosicion;
-
-            Player p = player.GetComponent<Player>();
-            if (p != null)
-            {
-                if ((int)p.EstadoPlayer == data.playerEstado)
-                {
-                    Player.Estados estadoTemporal = (p.EstadoPlayer == Player.Estados.Andando)
-                        ? Player.Estados.Agachado
-                        : Player.Estados.Andando;
-                    p.CambiarEstado(estadoTemporal);
-                }
-
-                p.CambiarEstado((Player.Estados)data.playerEstado);
-            }
-
-            // Vidas
-            PlayerVidas vidas = player.GetComponent<PlayerVidas>();
-            if (vidas != null) vidas.SetVidas(data.playerVidas);
-
-            // Inventario
-            Inventario inv = player.GetComponent<Inventario>();
-            if (inv != null && inv.Interfaz != null)
-            {
-                inv.LimpiarInventario();
-                Debug.Log($"📂 Al cargar, la partida tiene {data.inventarioItems.Count} IDs de objetos.");
-                foreach (string id in data.inventarioItems)
-                {
-                    Objeto obj = ObjetoDataBase.Instance.GetById(id);
-                    if (obj != null)
-                    {
-                        inv.AddObjetoDesdeSave(obj);
-                        Debug.Log($"   ✅ Cargando objeto: {obj.id}");
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"   ❌ Objeto no encontrado para ID: {id}");
-                    }
-                }
-                inv.Interfaz.ActualizarInterfaz();
-            }
+            Debug.LogError("SaveManager: falta ObjetoDataBase en la escena; no se ha aplicado el guardado.", this);
+            return;
         }
 
-        // Narrativa
-        // GameManager.Instance.SetNarrative(data.narrativeProgress);
-        // GameManager.Instance.SetCollectedObjects(data.collectedObjects);
+        GameObject player = GameObject.FindGameObjectWithTag(Constantes.PLAYERTAG);
+        Player movimiento = player != null ? player.GetComponent<Player>() : null;
+        PlayerVidas vidas = player != null ? player.GetComponent<PlayerVidas>() : null;
+        Inventario inventario = player != null ? player.GetComponent<Inventario>() : null;
+        if (movimiento == null || vidas == null || inventario == null ||
+            inventario.Interfaz == null || !inventario.Interfaz.ValidarReferencias(inventario))
+        {
+            Debug.LogError("SaveManager: el jugador o su inventario no están configurados; carga cancelada.", this);
+            return;
+        }
 
-        Debug.Log("Partida cargada.");
+        objetosRecogidos.Clear();
+        objetosRecogidos.AddRange(data.objetosRecogidos);
+        EliminarObjetosRecogidos(data.objetosRecogidos);
+        player.transform.position = data.playerPosicion;
+        movimiento.CambiarEstado((Player.Estados)data.playerEstado);
+        vidas.SetVidas(data.playerVidas);
+
+        inventario.LimpiarInventario();
+        foreach (string id in data.inventarioItems)
+        {
+            Objeto objeto = ObjetoDataBase.Instance.GetById(id);
+            if (objeto != null)
+                inventario.AddObjetoDesdeSave(objeto);
+            else
+                Debug.LogWarning($"SaveManager: objeto desconocido en el guardado: '{id}'.", this);
+        }
+        inventario.Interfaz.ActualizarInterfaz();
+        Debug.Log($"Partida cargada: {data.saveName}", this);
     }
 
     private ClaseSave BuildCurrentSaveData()
