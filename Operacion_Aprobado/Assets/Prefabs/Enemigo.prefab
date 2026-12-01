@@ -13,10 +13,8 @@ GameObject:
   - component: {fileID: 7451385435911173422}
   - component: {fileID: 1091061531642814447}
   - component: {fileID: 3198903896245402158}
-  - component: {fileID: 3901423688849123439}
   - component: {fileID: -506782703263992604}
   - component: {fileID: 8528658440654133834}
-  - component: {fileID: -7669327249086796993}
   m_Layer: 11
   m_Name: Enemigo
   m_TagString: Enemy
@@ -191,21 +189,6 @@ MonoBehaviour:
     m_Bits: 128
   Viendo: 0
   Objetivo: {fileID: 0}
---- !u!114 &3901423688849123439
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 546590884484981795}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 488e75861b70bdddd89bba8874534bf6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IASeguir
-  speed: 3
-  player: {fileID: 0}
-  disMin: 0
 --- !u!114 &-506782703263992604
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -221,6 +204,8 @@ MonoBehaviour:
   waypoints: []
   speed: 1.25
   waitTime: 1.5
+  velocidadPersecucion: 3.5
+  distanciaMinimaPersecucion: 0
 --- !u!195 &8528658440654133834
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -243,17 +228,3 @@ NavMeshAgent:
   m_BaseOffset: 0.5
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
---- !u!114 &-7669327249086796993
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 546590884484981795}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe14bd96b585631f9950e796fa93ca80, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IANav
-  player: {fileID: 0}
-  speed: 3.5

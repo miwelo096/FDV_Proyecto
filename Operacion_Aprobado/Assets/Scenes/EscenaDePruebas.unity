@@ -1205,10 +1205,6 @@ PrefabInstance:
       propertyPath: distancia
       value: 5
       objectReference: {fileID: 0}
-    - target: {fileID: 3901423688849123439, guid: 1f29731ba5ba39f45a76fa727dae167a, type: 3}
-      propertyPath: speed
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 7451385435911173422, guid: 1f29731ba5ba39f45a76fa727dae167a, type: 3}
       propertyPath: m_Mass
       value: 1
@@ -5583,10 +5579,6 @@ PrefabInstance:
     - target: {fileID: 3198903896245402158, guid: 1f29731ba5ba39f45a76fa727dae167a, type: 3}
       propertyPath: distancia
       value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 3901423688849123439, guid: 1f29731ba5ba39f45a76fa727dae167a, type: 3}
-      propertyPath: speed
-      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7451385435911173422, guid: 1f29731ba5ba39f45a76fa727dae167a, type: 3}
       propertyPath: m_BodyType

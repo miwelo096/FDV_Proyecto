@@ -8,12 +8,15 @@ public class IaPatrol : MonoBehaviour
     public float speed;
     public float waitTime;
     public float distanciaLlegada = 0.2f;
+    [SerializeField] private float velocidadPersecucion = 3.5f;
+    [SerializeField] private float distanciaMinimaPersecucion = 0f;
 
     private bool isWaiting;
     private float tiempoEsperaRestante;
     private CampodeVision campodeVision;
     private Rigidbody2D rb;
     private NavMeshAgent agent;
+    private bool veiaAlJugador;
 
     private void Awake()
     {
@@ -25,22 +28,28 @@ public class IaPatrol : MonoBehaviour
         GameAsserts.IsValidReference(rb, $"rb ({name})");
         GameAsserts.IsValidReference(agent, $"agent ({name})");
 
+        if (campodeVision == null || rb == null || agent == null)
+        {
+            enabled = false;
+            return;
+        }
+
         agent.updateRotation = false;
         agent.updateUpAxis = false;
     }
 
     private void OnEnable()
     {
-        if (agent != null)
+        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
         {
-            agent.speed = speed;
+            agent.speed = Mathf.Max(0f, speed);
             agent.isStopped = false;
         }
     }
 
     private void OnDisable()
     {
-        if (agent != null && agent.isOnNavMesh)
+        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
         {
             agent.ResetPath();
         }
@@ -53,18 +62,36 @@ public class IaPatrol : MonoBehaviour
 
     private void Update()
     {
-        if (rb == null || agent == null || !agent.isOnNavMesh)
+        if (rb == null || agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh)
             return;
 
         if (GameManager.JuegoBloqueado || campodeVision == null)
         {
             agent.isStopped = true;
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
             return;
         }
 
-        if (campodeVision.Viendo)
+        if (campodeVision.Viendo && campodeVision.Objetivo != null)
         {
+            veiaAlJugador = true;
             isWaiting = false;
+            tiempoEsperaRestante = 0f;
+            agent.speed = Mathf.Max(0f, velocidadPersecucion);
+            agent.stoppingDistance = Mathf.Max(0f, distanciaMinimaPersecucion);
+            Vector2 objetivo = campodeVision.Objetivo.position;
+            agent.isStopped = Vector2.Distance(rb.position, objetivo) <= agent.stoppingDistance;
+            if (!agent.isStopped && !agent.SetDestination(objetivo))
+                agent.isStopped = true;
+            RotarHacia(objetivo);
+            return;
+        }
+
+        if (veiaAlJugador)
+        {
+            veiaAlJugador = false;
+            RetomarEnWaypointMasCercano();
             return;
         }
 
@@ -78,7 +105,8 @@ public class IaPatrol : MonoBehaviour
             return;
         }
 
-        agent.speed = speed;
+        agent.speed = Mathf.Max(0f, speed);
+        agent.stoppingDistance = 0f;
 
         if (isWaiting)
         {
@@ -88,6 +116,11 @@ public class IaPatrol : MonoBehaviour
             if (tiempoEsperaRestante <= 0f)
             {
                 waypointactual = (waypointactual + 1) % waypoints.Length;
+                if (waypoints[waypointactual] == null)
+                {
+                    RetomarEnWaypointMasCercano();
+                    return;
+                }
                 isWaiting = false;
                 agent.isStopped = false;
                 agent.SetDestination(waypoints[waypointactual].position);
@@ -97,9 +130,13 @@ public class IaPatrol : MonoBehaviour
 
         Transform objetivoWaypoint = waypoints[waypointactual];
         agent.isStopped = false;
-        agent.SetDestination(objetivoWaypoint.position);
+        if (!agent.SetDestination(objetivoWaypoint.position))
+        {
+            agent.isStopped = true;
+            return;
+        }
 
-        if (!agent.pathPending && agent.remainingDistance <= distanciaLlegada)
+        if (!agent.pathPending && Vector2.Distance(rb.position, objetivoWaypoint.position) <= distanciaLlegada)
         {
             agent.isStopped = true;
             isWaiting = true;
@@ -113,7 +150,8 @@ public class IaPatrol : MonoBehaviour
 
     public void RetomarEnWaypointMasCercano()
     {
-        if (waypoints == null || waypoints.Length == 0 || agent == null || !agent.isOnNavMesh)
+        if (waypoints == null || waypoints.Length == 0 || agent == null ||
+            !agent.isActiveAndEnabled || !agent.isOnNavMesh)
             return;
 
         int indiceMasCercano = -1;
@@ -139,7 +177,8 @@ public class IaPatrol : MonoBehaviour
         waypointactual = indiceMasCercano;
         isWaiting = false;
         tiempoEsperaRestante = 0f;
-        agent.speed = speed;
+        agent.speed = Mathf.Max(0f, speed);
+        agent.stoppingDistance = 0f;
         agent.isStopped = false;
         agent.SetDestination(waypoints[waypointactual].position);
     }
