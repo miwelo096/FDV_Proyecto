@@ -10,11 +10,12 @@ public class PlayerEsconderse : MonoBehaviour
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void Awake()
     {
         player = GetComponent<Player>();
 
         GameAsserts.IsValidReference(player, $"player ({name})");
+        if (player == null) enabled = false;
     }
 
 
@@ -23,6 +24,7 @@ public class PlayerEsconderse : MonoBehaviour
     /// </summary>
     public void escondido()
     {
+        if (player == null) return;
         Collider2D colliderEscondite = Physics2D.OverlapPoint(
             transform.position,
             LayerMask.GetMask("Mesa"));
@@ -57,7 +59,7 @@ public class PlayerEsconderse : MonoBehaviour
     /// <summary>
     /// Cambia el valor de la transparencia. Puede poner a null a la variable "esconditeSprite"
     /// </summary>
-    /// 
+    ///
     /// <param name="valor">Valor a cambiar</param>
     /// <param name="eliminiar">True pone a null a la variable "esconditeSprite"</param>
     void setTransparencia(float valor, bool eliminiar)
@@ -87,7 +89,7 @@ public class PlayerEsconderse : MonoBehaviour
     /// <summary>
     /// Cambia el SpriteRenderer por el de "sprite"
     /// </summary>
-    /// 
+    ///
     /// <param name="sprite">SpriteRenderer a cambiar</param>
     public void setSpriteEscondite(SpriteRenderer sprite)
     {

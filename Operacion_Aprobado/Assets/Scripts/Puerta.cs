@@ -11,7 +11,7 @@ public class Puerta : MonoBehaviour, IInteractuable
 
     void Awake()
     {
-        if (_canvasInteraccion != false) _canvasInteraccion.SetActive(false);
+        if (_canvasInteraccion != null) _canvasInteraccion.SetActive(false);
         if (string.IsNullOrEmpty(idPuertaRequerida))
         {
             Debug.LogError($"No hay idPuertaRequerida ({name})");
@@ -41,7 +41,6 @@ public class Puerta : MonoBehaviour, IInteractuable
             }
             else
             {
-                Debug.Log("La puerta está cerrada");
             }
         }
         else
@@ -56,7 +55,6 @@ public class Puerta : MonoBehaviour, IInteractuable
         estaAbierta = true;
         if (_canvasInteraccion != null) _canvasInteraccion.SetActive(false);
 
-        Debug.Log("Puerta abierta");
         gameObject.SetActive(false);
     }
 

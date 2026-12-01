@@ -21,20 +21,26 @@ public class PlayerNoiseMaker : MonoBehaviour
             Debug.LogError($"No se ha asignado GameObject a burbujaSonido ({name})");
         }
 
+        if (playerScript == null || playerScript.playerRB == null || burbujaSonido == null)
+        {
+            enabled = false;
+            return;
+        }
         burbujaSonido.SetActive(false);
     }
 
     void Update()
     {
-        if (playerScript != null && burbujaSonido != null)
+        if (playerScript != null && playerScript.playerRB != null && burbujaSonido != null)
         {
-            bool corriendo = playerScript.EstadoPlayer == Player.Estados.Corriendo &&
+            bool corriendo = !GameManager.JuegoBloqueado &&
+                        playerScript.EstadoPlayer == Player.Estados.Corriendo &&
                         playerScript.playerRB.linearVelocity.sqrMagnitude > 0.01f;
 
             burbujaSonido.SetActive(corriendo);
         }
 
-        
+
     }
 
     private void OnDisable()
@@ -49,7 +55,6 @@ public class PlayerNoiseMaker : MonoBehaviour
     {
         if (collision.CompareTag(Constantes.ENEMYTAG))
         {
-            Debug.Log("El enemigo oyó al jugador correr");
             // TODO: cambiar estado del enemigo que lo ha oido a SOSPECHA
         }
     }
@@ -58,7 +63,6 @@ public class PlayerNoiseMaker : MonoBehaviour
     {
         if (collision.CompareTag(Constantes.ENEMYTAG))
         {
-            Debug.Log("El enemigo ha dejado de oir al jugador corre");
         }
     }
 }

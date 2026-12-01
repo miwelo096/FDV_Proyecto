@@ -33,15 +33,21 @@ public class Player : MonoBehaviour
 
 
 
-    void Start()
+    void Awake()
     {
         playerRB = GetComponent<Rigidbody2D>();
         playerSprite = GetComponent<SpriteRenderer>();
         playerEsconderse = GetComponent<PlayerEsconderse>();
-        CambiarEstado(Estados.Andando);
-
         GameAsserts.IsValidReference(playerRB, "playerRB (Player)");
         GameAsserts.IsValidReference(playerSprite, "playerSprite (Player)");
+        GameAsserts.IsValidReference(playerEsconderse, "playerEsconderse (Player)");
+        if (playerRB == null || playerSprite == null || playerEsconderse == null)
+        {
+            Debug.LogError("Player: faltan Rigidbody2D, SpriteRenderer o PlayerEsconderse.", this);
+            enabled = false;
+            return;
+        }
+        CambiarEstado(Estados.Andando);
     }
 
     void Update()
@@ -50,7 +56,7 @@ public class Player : MonoBehaviour
         {
             entradaMovimiento = Vector2.zero;
 
-            // FixedUpdate no se ejecuta cuando timeScale es cero.
+        // El bloqueo global detiene el cuerpo aunque el tiempo siga avanzando.
             if (playerRB != null)
                 playerRB.linearVelocity = Vector2.zero;
 
@@ -138,7 +144,7 @@ public class Player : MonoBehaviour
             playerRB.angularVelocity = 0f;
         }
 
-        playerEsconderse.setSpriteEscondite(null);
+        if (playerEsconderse != null) playerEsconderse.setSpriteEscondite(null);
     }
 
     /// <summary>
@@ -146,6 +152,7 @@ public class Player : MonoBehaviour
     /// </summary>
     void AlternarAgachado()
     {
+        if (playerRB == null || GameManager.JuegoBloqueado) return;
         if (EstadoPlayer == Estados.Escondido) return;
 
         if (EstadoPlayer == Estados.Agachado)
@@ -174,6 +181,7 @@ public class Player : MonoBehaviour
     /// </summary>
     void AlternarCorrer()
     {
+        if (GameManager.JuegoBloqueado) return;
         if (EstadoPlayer != Estados.Escondido)
         {
             if (EstadoPlayer == Estados.Corriendo)
@@ -198,10 +206,11 @@ public class Player : MonoBehaviour
     /// <summary>
     /// Cambia el estado del Player
     /// </summary>
-    /// 
+    ///
     /// <param name="nuevoEstado">Estado al que se va a cambiar</param>
     public void CambiarEstado(Estados nuevoEstado)
     {
+        if (playerSprite == null || playerRB == null) return;
         if (EstadoPlayer == nuevoEstado) return;
 
         EstadoPlayer = nuevoEstado;
