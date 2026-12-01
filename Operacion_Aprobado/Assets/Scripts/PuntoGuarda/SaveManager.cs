@@ -9,14 +9,19 @@ public class SaveManager : MonoBehaviour
     public static SaveManager Instance { get; private set; }
 
     [Header("Configuración")]
-    public int maxSaves = 5;
+    [Min(1)] public int maxSaves = 5;
     private string saveFolder;
 
-    // Lista de todas las partidas guardadas en memoria
     public List<ClaseSave> allSaves = new List<ClaseSave>();
-    private ClaseSave pendingLoad = null;
-
+    private ClaseSave pendingLoad;
     public static List<string> objetosRecogidos = new List<string>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ReiniciarEstado()
+    {
+        Instance = null;
+        objetosRecogidos.Clear();
+    }
 
     private void Awake()
     {
@@ -25,48 +30,62 @@ public class SaveManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
         Instance = this;
         DontDestroyOnLoad(gameObject);
-
         saveFolder = Path.Combine(Application.persistentDataPath, "Saves");
-        if (!Directory.Exists(saveFolder))
+        try
+        {
             Directory.CreateDirectory(saveFolder);
+            LoadAllSavesFromDisk();
+        }
+        catch (Exception error)
+        {
+            Debug.LogError($"SaveManager: no se puede abrir la carpeta de guardados: {error.Message}", this);
+        }
+    }
 
-        LoadAllSavesFromDisk();
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     public ClaseSave NuevoSave(string saveName)
     {
-        // Comprobar límite
         if (allSaves.Count >= maxSaves)
         {
-            Debug.LogWarning("Límite de 10 guardados. Sobrescribe uno existente.");
+            Debug.LogWarning($"Límite de {maxSaves} guardados. Sobrescribe uno existente.", this);
             return null;
         }
 
         ClaseSave data = BuildCurrentSaveData();
-        data.saveId = System.Guid.NewGuid().ToString();
-        data.saveName = saveName;
-        data.date = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        if (data == null) return null;
+        data.saveId = Guid.NewGuid().ToString();
+        data.saveName = string.IsNullOrWhiteSpace(saveName) ? "Guardado" : saveName;
+        data.date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
+        if (!WriteSaveToDisk(data)) return null;
         allSaves.Add(data);
-        WriteSaveToDisk(data);
+        Debug.Log($"Partida guardada: {data.saveName}", this);
         return data;
     }
 
-    public void SobreescribirSave(ClaseSave oldSave)
+    public bool SobreescribirSave(ClaseSave oldSave)
     {
-        ClaseSave newData = BuildCurrentSaveData();
-        newData.saveId = oldSave.saveId;     // Conserva el ID
-        newData.saveName = oldSave.saveName; // Conserva el nombre
-        newData.date = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); // Actualiza la fecha
+        if (oldSave == null) return false;
+        int index = allSaves.FindIndex(save => save.saveId == oldSave.saveId);
+        if (index < 0) return false;
 
-        int index = allSaves.FindIndex(s => s.saveId == oldSave.saveId);
-        if (index >= 0)
-        {
-            allSaves[index] = newData;
-            WriteSaveToDisk(newData);
-        }
+        ClaseSave data = BuildCurrentSaveData();
+        if (data == null) return false;
+        data.saveId = oldSave.saveId;
+        data.saveName = oldSave.saveName;
+        data.date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+
+        if (!WriteSaveToDisk(data)) return false;
+        allSaves[index] = data;
+        Debug.Log($"Partida guardada: {data.saveName}", this);
+        return true;
     }
 
     public void LoadSave(ClaseSave data)
@@ -137,126 +156,71 @@ public class SaveManager : MonoBehaviour
 
     private ClaseSave BuildCurrentSaveData()
     {
-        ClaseSave data = new ClaseSave();
-        data.sceneName = SceneManager.GetActiveScene().name;
-
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null)
+        GameObject player = GameObject.FindGameObjectWithTag(Constantes.PLAYERTAG);
+        Player movimiento = player != null ? player.GetComponent<Player>() : null;
+        PlayerVidas vidas = player != null ? player.GetComponent<PlayerVidas>() : null;
+        Inventario inventario = player != null ? player.GetComponent<Inventario>() : null;
+        if (movimiento == null || vidas == null || inventario == null || vidas.vidas <= 0 ||
+            GameManager.InPuzzle)
         {
-            data.playerPosicion = player.transform.position;
-
-            Player p = player.GetComponent<Player>();
-            if (p != null) data.playerEstado = (int)p.EstadoPlayer;
-
-            PlayerVidas vidas = player.GetComponent<PlayerVidas>();
-            if (vidas != null) data.playerVidas = vidas.vidas;
-
-            Inventario inv = player.GetComponent<Inventario>();
-            if (inv != null)
-            {
-                data.inventarioItems.Clear();
-                Debug.Log($"🔍 Al guardar, el inventario del jugador tiene {inv.listaInventario.Count} objetos.");
-                foreach (Objeto obj in inv.listaInventario)
-                {
-                    if (obj != null)  {
-                        data.inventarioItems.Add(obj.id);
-                        Debug.Log($"   ✅ Guardando ID de objeto: {obj.id}");
-                    } else {
-                        Debug.LogWarning("   ❌ Hay un objeto nulo en el inventario.");
-                    }
-                }
-            } else
-            {
-                Debug.LogWarning("El jugador no tiene componente Inventario.");
-            }
+            Debug.LogError("SaveManager: no hay un jugador válido en la escena principal para guardar.", this);
+            return null;
         }
 
-        data.objetosRecogidos.Clear();
+        ClaseSave data = new ClaseSave
+        {
+            sceneName = player.scene.name,
+            playerPosicion = player.transform.position,
+            playerEstado = (int)movimiento.EstadoPlayer,
+            playerVidas = vidas.vidas
+        };
+        foreach (Objeto objeto in inventario.listaInventario)
+        {
+            if (objeto == null || string.IsNullOrWhiteSpace(objeto.id))
+            {
+                Debug.LogError("SaveManager: el inventario contiene un objeto sin identificador.", this);
+                return null;
+            }
+            data.inventarioItems.Add(objeto.id);
+        }
         data.objetosRecogidos.AddRange(objetosRecogidos);
-
         return data;
     }
 
-    // DISCO
-    private void WriteSaveToDisk(ClaseSave data)
+    private bool WriteSaveToDisk(ClaseSave data)
     {
-        Debug.Log($"GUARDANDO: Posición={data.playerPosicion}, Vidas={data.playerVidas}, Estado={data.playerEstado}, Escena={data.sceneName}");
-        string path = Path.Combine(saveFolder, data.saveId + ".json");
-        File.WriteAllText(path, JsonUtility.ToJson(data, true));
-    }
-
-    private void LoadAllSavesFromDisk()
-    {
-        allSaves.Clear();
-        foreach (string file in Directory.GetFiles(saveFolder, "*.json"))
+        if (!Guid.TryParse(data.saveId, out _)) return false;
+        string temporal = null;
+        try
         {
-            try
-            {
-                ClaseSave data = JsonUtility.FromJson<ClaseSave>(File.ReadAllText(file));
-                if (data != null) allSaves.Add(data);
-            }
-            catch { Debug.LogWarning("Archivo corrupto: " + file); }
+            Directory.CreateDirectory(saveFolder);
+            string destino = Path.Combine(saveFolder, data.saveId + ".json");
+            temporal = destino + ".tmp";
+            File.WriteAllText(temporal, JsonUtility.ToJson(data, true));
+            if (File.Exists(destino))
+                File.Replace(temporal, destino, null);
+            else
+                File.Move(temporal, destino);
+            return true;
         }
-    }
-
-    // ELIMINAR
-    public void DeleteAllSaves()
-    {
-        // Borrar los archivos físicos del disco
-        if (System.IO.Directory.Exists(saveFolder))
+        catch (Exception error)
         {
-            string[] files = System.IO.Directory.GetFiles(saveFolder, "*.json");
-            foreach (string file in files)
+            Debug.LogError($"SaveManager: no se ha escrito el guardado: {error.Message}", this);
+            return false;
+        }
+        finally
+        {
+            if (temporal != null && File.Exists(temporal))
             {
-                try
+                try { File.Delete(temporal); }
+                catch (Exception error)
                 {
-                    System.IO.File.Delete(file);
-                }
-                catch (System.Exception e)
-                {
-                    Debug.LogError($"No se pudo borrar el archivo {file}: {e.Message}");
+                    Debug.LogWarning($"SaveManager: no se pudo retirar el archivo temporal: {error.Message}", this);
                 }
             }
         }
-
-        // Limpiar la lista en memoria
-        allSaves.Clear();
-
-        Debug.Log("Todos los guardados han sido eliminados.");
     }
 
-    private void EliminarObjetosRecogidos(List<string> idsRecogidos)
-    {
-        if (idsRecogidos == null || idsRecogidos.Count == 0) return;
-
-        // Buscamos todos los objetos caídos de la escena
-        ObjetoCaido[] objetosEnEscena = GameObject.FindObjectsByType<ObjetoCaido>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-
-        Debug.Log($"Buscando objetos recogidos. Hay {objetosEnEscena.Length} ObjetosCaidos en la escena.");
-
-        foreach (ObjetoCaido obj in objetosEnEscena)
-        {
-            // Si el objeto está en la lista de recogidos, lo destruimos
-            if (idsRecogidos.Contains(obj.idObjetoCaido))
-            {
-                Destroy(obj.gameObject);
-            }
-        }
-    }
-
-    public string EscenaPendienteDeCarga
-    {
-        get
-        {
-            return pendingLoad != null ? pendingLoad.sceneName : "";
-        }
-    }
-
-    public void CancelarCargaPendiente()
-    {
-        pendingLoad = null;
-        Debug.Log("Carga pendiente cancelada. Iniciando partida limpia.");
-    }
     private static bool ValidarSave(ClaseSave data)
     {
         if (data == null || !Guid.TryParse(data.saveId, out _) ||
@@ -279,14 +243,65 @@ public class SaveManager : MonoBehaviour
             data.inventarioItems.TrueForAll(id => !string.IsNullOrWhiteSpace(id)) &&
             data.objetosRecogidos.TrueForAll(id => !string.IsNullOrWhiteSpace(id));
     }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ReiniciarEstado()
+
+    private void LoadAllSavesFromDisk()
     {
-        Instance = null;
-        objetosRecogidos.Clear();
+        allSaves.Clear();
+        foreach (string file in Directory.GetFiles(saveFolder, "*.json"))
+        {
+            try
+            {
+                ClaseSave data = JsonUtility.FromJson<ClaseSave>(File.ReadAllText(file));
+                if (!ValidarSave(data) ||
+                    !string.Equals(Path.GetFileNameWithoutExtension(file), data.saveId, StringComparison.OrdinalIgnoreCase) ||
+                    allSaves.Exists(save => save.saveId == data.saveId))
+                    throw new InvalidDataException("Datos de guardado incompletos o repetidos.");
+                allSaves.Add(data);
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning($"SaveManager: guardado ignorado '{Path.GetFileName(file)}': {error.Message}", this);
+            }
+        }
     }
-    private void OnDestroy()
+
+    public void DeleteAllSaves()
     {
-        if (Instance == this) Instance = null;
+        try
+        {
+            if (!Directory.Exists(saveFolder)) return;
+            foreach (string file in Directory.GetFiles(saveFolder, "*.json"))
+            {
+                try { File.Delete(file); }
+                catch (Exception error)
+                {
+                    Debug.LogError($"SaveManager: no se pudo borrar '{Path.GetFileName(file)}': {error.Message}", this);
+                }
+            }
+            LoadAllSavesFromDisk();
+        }
+        catch (Exception error)
+        {
+            Debug.LogError($"SaveManager: no se pudieron actualizar los guardados: {error.Message}", this);
+        }
+    }
+
+    private void EliminarObjetosRecogidos(List<string> idsRecogidos)
+    {
+        if (idsRecogidos.Count == 0) return;
+        ObjetoCaido[] objetosEnEscena = FindObjectsByType<ObjetoCaido>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (ObjetoCaido objeto in objetosEnEscena)
+        {
+            if (idsRecogidos.Contains(objeto.idObjetoCaido))
+                Destroy(objeto.gameObject);
+        }
+    }
+
+    public string EscenaPendienteDeCarga => pendingLoad != null ? pendingLoad.sceneName : string.Empty;
+
+    public void CancelarCargaPendiente()
+    {
+        pendingLoad = null;
     }
 }

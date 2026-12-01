@@ -138,12 +138,7 @@ public class PuntoGuardado : MonoBehaviour, IInteractuable
 
         if (created != null)
         {
-            Debug.Log($"Partida guardada: {created.saveName}");
             CloseSaveMenu();
-        }
-        else
-        {
-            Debug.LogWarning("No se pudo guardar: límite de 10 alcanzado.");
         }
     }
 
@@ -151,9 +146,7 @@ public class PuntoGuardado : MonoBehaviour, IInteractuable
     {
         if (!menuAbiertoPorEstePunto || SaveManager.Instance == null || oldSave == null) return;
 
-        SaveManager.Instance.SobreescribirSave(oldSave);
-        Debug.Log($"Partida sobrescrita: {oldSave.saveName}");
-        CloseSaveMenu();
+        if (SaveManager.Instance.SobreescribirSave(oldSave)) CloseSaveMenu();
     }
 
     public void OnClickCloseMenu()
