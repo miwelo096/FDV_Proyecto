@@ -33,14 +33,13 @@ public class PauseMenu : MonoBehaviour
     private static void ReiniciarEstado()
     {
         IsPaused = false;
-        // Time.timeScale = 1f;
     }
 
     private void Awake()
     {
         GameAsserts.IsValidReference(inventarioMenu, $"inventarioMenu ({name})");
         GameAsserts.IsValidReference(loadMenu, $"loadMenu ({name})");
-        
+
         if (pausePanel == null)
         {
             Debug.LogError(
@@ -96,7 +95,6 @@ public class PauseMenu : MonoBehaviour
             loadMenu.AlternarLoad();
         }
 
-        // Time.timeScale = 0f;
         restauracionPendiente = false;
 
         BloquearUI();
@@ -121,9 +119,8 @@ public class PauseMenu : MonoBehaviour
         }
 
         IsPaused = false;
-        
+
         GameManager.AplicarEstadoGlobal();
-        // Time.timeScale = 1f;
 
         if (pausePanel != null)
             pausePanel.SetActive(false);
@@ -165,7 +162,6 @@ public class PauseMenu : MonoBehaviour
         if (!IsPaused) return;
 
         IsPaused = false;
-        // Time.timeScale = 1f;
 
         if (pausePanel != null)
             pausePanel.SetActive(false);
@@ -176,8 +172,7 @@ public class PauseMenu : MonoBehaviour
     private void BloquearUI()
     {
         foreach (Selectable control in FindObjectsByType<Selectable>(
-            FindObjectsInactive.Include,
-            FindObjectsSortMode.None))
+            FindObjectsInactive.Include))
         {
             if (control.transform.IsChildOf(pausePanel.transform))
                 continue;
@@ -192,8 +187,7 @@ public class PauseMenu : MonoBehaviour
         }
 
         foreach (ScrollRect scroll in FindObjectsByType<ScrollRect>(
-            FindObjectsInactive.Include,
-            FindObjectsSortMode.None))
+            FindObjectsInactive.Include))
         {
             if (scroll.transform.IsChildOf(pausePanel.transform))
                 continue;

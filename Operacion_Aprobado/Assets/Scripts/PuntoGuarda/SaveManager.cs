@@ -290,7 +290,7 @@ public class SaveManager : MonoBehaviour
     {
         if (idsRecogidos.Count == 0) return;
         ObjetoCaido[] objetosEnEscena = FindObjectsByType<ObjetoCaido>(
-            FindObjectsInactive.Include, FindObjectsSortMode.None);
+            FindObjectsInactive.Include);
         foreach (ObjetoCaido objeto in objetosEnEscena)
         {
             if (idsRecogidos.Contains(objeto.idObjetoCaido))
