@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using UnityEngine.UI;
+using UnityEngine.Events;
 
 [RequireComponent(typeof(Button))]
 public class InterfazObjeto : MonoBehaviour
@@ -8,27 +9,36 @@ public class InterfazObjeto : MonoBehaviour
     public Button boton;
     public Image imagenObjeto;
     public Outline bordeSeleccion;
+    private UnityAction alPulsar;
 
 
     /// <summary>
     /// Inicializa el objeto
     /// </summary>
-    /// 
+    ///
     /// <param name="objeto">Objeto a inicializar</param>
     /// <param name="action">Acción a realizar al hacer click en el objeto en la interfaz del inventario</param>
     public void Initialize(Objeto objeto, Action<Objeto> action)
     {
+        if (boton == null) boton = GetComponent<Button>();
         if (imagenObjeto == null)
         {
             imagenObjeto = GetComponent<Image>();
             GameAsserts.IsValidReference(imagenObjeto, $"imagenObjeto ({name})");
         }
 
-        imagenObjeto.sprite = objeto.spriteInventario;
-        transform.localScale = Vector2.one;
+        if (boton == null || imagenObjeto == null || objeto == null || action == null)
+        {
+            Debug.LogError("InterfazObjeto: faltan el objeto, su imagen, el botón o la acción.", this);
+            enabled = false;
+            return;
+        }
 
-        boton.onClick.RemoveAllListeners();
-        boton.onClick.AddListener(()=>action.Invoke(objeto));
+        imagenObjeto.sprite = objeto.spriteInventario;
+        transform.localScale = Vector3.one;
+        if (alPulsar != null) boton.onClick.RemoveListener(alPulsar);
+        alPulsar = () => action.Invoke(objeto);
+        boton.onClick.AddListener(alPulsar);
 
         if (bordeSeleccion != null)
         {
@@ -39,7 +49,7 @@ public class InterfazObjeto : MonoBehaviour
     /// <summary>
     /// Activa o desactiva el borde del objeto.
     /// </summary>
-    /// 
+    ///
     /// <param name="seleccionado">True activa el borde. False lo desactiva</param>
     public void MarcarComoSeleccionado(bool seleccionado)
     {
@@ -51,6 +61,6 @@ public class InterfazObjeto : MonoBehaviour
 
     void OnDestroy()
     {
-        boton.onClick.RemoveAllListeners();
+        if (boton != null && alPulsar != null) boton.onClick.RemoveListener(alPulsar);
     }
 }

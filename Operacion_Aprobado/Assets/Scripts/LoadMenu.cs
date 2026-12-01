@@ -29,6 +29,7 @@ public class LoadMenu : MonoBehaviour
 
     public void AlternarLoad()
     {
+        if (!isActiveAndEnabled) return;
         if (!IsLoadMenuOpen)
         {
             AbrirLoadMenu();
@@ -73,7 +74,6 @@ public class LoadMenu : MonoBehaviour
 
     private void CargarPartidaSeleccionada(ClaseSave save)
     {
-        Debug.Log($"Cargando partida desde el menú: {save.saveName}");
 
         CerrarLoadMenu();
 
@@ -81,5 +81,11 @@ public class LoadMenu : MonoBehaviour
         {
             SaveManager.Instance.LoadSave(save);
         }
+    }
+
+    private void OnDisable()
+    {
+        IsLoadMenuOpen = false;
+        if (loadPanel != null) loadPanel.SetActive(false);
     }
 }

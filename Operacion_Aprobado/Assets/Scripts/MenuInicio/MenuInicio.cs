@@ -25,6 +25,13 @@ public class MenuInicio : MonoBehaviour
         GameAsserts.IsValidReference(contenedorListaLoad, $"contenedorListaLoad ({name})");
         GameAsserts.IsValidReference(prefabBotonGuardado, $"prefabBotonGuardado ({name})");
 
+        if (panelPrincipal == null || panelLoad == null || botonLoadGame == null ||
+            contenedorListaLoad == null || prefabBotonGuardado == null)
+        {
+            Debug.LogError("MenuInicio: faltan referencias de la interfaz.", this);
+            enabled = false;
+            return;
+        }
         panelPrincipal.SetActive(true);
         panelLoad.SetActive(false);
 
@@ -34,17 +41,16 @@ public class MenuInicio : MonoBehaviour
 
     private void ActualizarEstadoBotonLoad()
     {
-        if (botonLoadGame != null && SaveManager.Instance != null)
+        if (botonLoadGame != null)
         {
             // El botón se activa solo si hay 1 o más guardados
-            botonLoadGame.interactable = SaveManager.Instance.allSaves.Count > 0;
+            botonLoadGame.interactable = SaveManager.Instance != null && SaveManager.Instance.allSaves.Count > 0;
         }
     }
 
     // BOTONES PRINCIPALES
     public void OnClickStartGame()
     {
-        Debug.Log("Iniciando nueva partida...");
 
         // Nos aseguramos de que no haya un guardado pendiente de cargar
         if (SaveManager.Instance != null) SaveManager.Instance.CancelarCargaPendiente();
@@ -70,7 +76,6 @@ public class MenuInicio : MonoBehaviour
 
     public void OnClickExitGame()
     {
-        Debug.Log("Saliendo del juego...");
         Application.Quit();
 
         #if UNITY_EDITOR
@@ -89,7 +94,6 @@ public class MenuInicio : MonoBehaviour
 
     private void CargarPartidaSeleccionada(ClaseSave save)
     {
-        Debug.Log($"Cargando partida: {save.saveName}");
 
         if (SaveManager.Instance != null)
         {

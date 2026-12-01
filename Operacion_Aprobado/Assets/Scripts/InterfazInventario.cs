@@ -111,7 +111,7 @@ public class InterfazInventario : MonoBehaviour
     /// <summary>
     /// Muestra la descripción del objeto y los botones que puede utlilizar.
     /// </summary>
-    /// 
+    ///
     /// <param name="objeto">Objeto</param>
     void MostrarDetallesObjeto(Objeto objeto)
     {
@@ -133,6 +133,7 @@ public class InterfazInventario : MonoBehaviour
         botonesOpcionesActuales.Clear();
 
         if (objeto != null &&
+            objeto.opcionesDisponibles != null &&
             contenedorBotonesOpciones != null &&
             prefabBotonOpcion != null)
         {
@@ -149,7 +150,7 @@ public class InterfazInventario : MonoBehaviour
     /// <summary>
     /// Creación de los botones del objeto.
     /// </summary>
-    /// 
+    ///
     /// <param name="textoBoton">Texto que aparecera en el botón</param>
     /// <param name="action">Acción a realizar al pulsarse el botón</param>
     void CrearBotonOpcion(string textoBoton, UnityEngine.Events.UnityAction action)
@@ -163,7 +164,7 @@ public class InterfazInventario : MonoBehaviour
         }
 
         var botonComponente = nuevoBoton.GetComponent<Button>();
-        
+
         if (botonComponente != null)
         {
             botonComponente.onClick.AddListener(action);
@@ -190,12 +191,15 @@ public class InterfazInventario : MonoBehaviour
     /// <summary>
     /// Añade un borde de color al objeto seleccionado.
     /// </summary>
-    /// 
+    ///
     /// <param name="objetoSeleccionado">Objeto a seleccionar</param>
     public void SeleccionarObjeto(Objeto objetoSeleccionado)
     {
-        for(int i = 0; i<inventario.listaInventario.Count; i++)
+        if (inventario == null) return;
+        int cantidad = Mathf.Min(inventario.listaInventario.Count, interfazInventario.Count);
+        for (int i = 0; i < cantidad; i++)
         {
+            if (interfazInventario[i] == null) continue;
             var interfazObjeto = interfazInventario[i].GetComponent<InterfazObjeto>();
             if (interfazObjeto != null)
             {
@@ -226,7 +230,7 @@ public class InterfazInventario : MonoBehaviour
     /// <summary>
     /// Ejecuta la acción en el objeto obtenida por opción.
     /// </summary>
-    /// 
+    ///
     /// <param name="objeto">Objeto al que se ejecuta la acción</param>
     /// <param name="opcion">Nombre de la acción a ejecutar</param>
     void EjecutarAccionObjeto(Objeto objeto, string opcion)

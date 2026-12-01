@@ -12,9 +12,15 @@ public class InventarioMenu : MonoBehaviour
     void Awake()
     {
         IsInventoryOpen = false;
-        
+
         GameAsserts.IsValidReference(inventoryPanel, $"inventaryPanel ({name})");
 
+        if (inventoryPanel == null)
+        {
+            Debug.LogError("InventarioMenu: falta el panel de inventario.", this);
+            enabled = false;
+            return;
+        }
         inventoryPanel.SetActive(false);
     }
 
@@ -27,6 +33,7 @@ public class InventarioMenu : MonoBehaviour
     /// </summary>
     public void AlternarInventario()
     {
+        if (!isActiveAndEnabled) return;
         if (!IsInventoryOpen)
         {
             AbrirInventario();
@@ -57,5 +64,11 @@ public class InventarioMenu : MonoBehaviour
 
         IsInventoryOpen = false;
         inventoryPanel.SetActive(false);
+    }
+
+    private void OnDisable()
+    {
+        IsInventoryOpen = false;
+        if (inventoryPanel != null) inventoryPanel.SetActive(false);
     }
 }

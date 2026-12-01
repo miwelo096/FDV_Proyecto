@@ -16,6 +16,7 @@ public class Inventario : MonoBehaviour
 
     void Awake()
     {
+        if (objetosIniciales == null) return;
         foreach (Objeto objeto in objetosIniciales)
         {
             if (objeto != null &&
