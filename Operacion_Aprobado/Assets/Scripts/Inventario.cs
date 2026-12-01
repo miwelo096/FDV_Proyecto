@@ -57,7 +57,7 @@ public class Inventario : MonoBehaviour
     /// <summary>
     /// Añade objeto al inventario
     /// </summary>
-    /// 
+    ///
     /// <param name="objeto">Objeto a añadir</param>
     /// <returns>True si se ha guardado en el inventario</returns>
     private bool AddObjeto(Objeto objeto)
@@ -98,36 +98,11 @@ public class Inventario : MonoBehaviour
     /// <summary>
     /// Suelta el objeto del inventario.
     /// </summary>
-    /// 
+    ///
     /// <param name="objeto">Objeto a soltar del inventario</param>
     public bool SoltarObjeto(Objeto objeto)
     {
-        if (!isActiveAndEnabled ||
-            GameManager.InPuzzle)
-        {
-            return false;
-        }
-
-        if (objeto == null || !inventarioList.Contains(objeto))
-        {
-            Debug.LogWarning(
-                "Inventario: no se puede soltar un objeto nulo o ausente.",
-                this);
-            return false;
-        }
-
-        if (interfaz == null)
-        {
-            Debug.LogError(
-                "Inventario: falta asignar la interfaz.",
-                this);
-            return false;
-        }
-
-        if (!interfaz.ValidarReferencias(this))
-        {
-            return false;
-        }
+        if (!PuedeModificar(objeto)) return false;
 
         if (prefabObjetoCaido == null ||
             prefabObjetoCaido.GetComponent<ObjetoCaido>() == null ||
@@ -166,36 +141,11 @@ public class Inventario : MonoBehaviour
     /// <summary>
     /// Se consume el objeto y se elimina para siempre
     /// </summary>
-    /// 
+    ///
     /// <param name="objeto">Objeto a consumir</param>
     public bool ConsumirObjeto(Objeto objeto)
     {
-        if (!isActiveAndEnabled ||
-            GameManager.InPuzzle)
-        {
-            return false;
-        }
-
-        if (objeto == null || !inventarioList.Contains(objeto))
-        {
-            Debug.LogWarning(
-                "Inventario: no se puede consumir un objeto nulo o ausente.",
-                this);
-            return false;
-        }
-
-        if (interfaz == null)
-        {
-            Debug.LogError(
-                "Inventario: falta asignar la interfaz.",
-                this);
-            return false;
-        }
-
-        if (!interfaz.ValidarReferencias(this))
-        {
-            return false;
-        }
+        if (!PuedeModificar(objeto)) return false;
 
         return EliminarObjeto(objeto);
     }
@@ -203,8 +153,24 @@ public class Inventario : MonoBehaviour
     /// <summary>
     /// Elimina el objeto del inventario y actualiza la interfaz de inventario.
     /// </summary>
-    /// 
+    ///
     /// <param name="objeto">Objeto a eliminar</param>
+    private bool PuedeModificar(Objeto objeto)
+    {
+        if (!isActiveAndEnabled || GameManager.InPuzzle) return false;
+        if (objeto == null || !inventarioList.Contains(objeto))
+        {
+            Debug.LogWarning("Inventario: el objeto es nulo o no pertenece al inventario.", this);
+            return false;
+        }
+        if (interfaz == null)
+        {
+            Debug.LogError("Inventario: falta asignar la interfaz.", this);
+            return false;
+        }
+        return interfaz.ValidarReferencias(this);
+    }
+
     private bool EliminarObjeto(Objeto objeto)
     {
         if (!inventarioList.Remove(objeto))
