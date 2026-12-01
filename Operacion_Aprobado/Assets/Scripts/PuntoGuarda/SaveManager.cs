@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -70,16 +71,25 @@ public class SaveManager : MonoBehaviour
 
     public void LoadSave(ClaseSave data)
     {
-        if (data == null) return;
+        if (!ValidarSave(data) || !Application.CanStreamedLevelBeLoaded(data.sceneName))
+        {
+            Debug.LogError("SaveManager: el guardado no es válido o su escena no está en la build.", this);
+            return;
+        }
+
         objetosRecogidos.Clear();
         objetosRecogidos.AddRange(data.objetosRecogidos);
         pendingLoad = data;
-
-        // Si estamos en otra escena, cargamos la del guardado
-        if (SceneManager.GetActiveScene().name != data.sceneName)
+        try
+        {
+            // Recargar también la escena actual restaura los objetos destruidos tras guardar.
             SceneManager.LoadScene(data.sceneName);
-        else
-            ApplyPendingLoad();
+        }
+        catch (Exception error)
+        {
+            pendingLoad = null;
+            Debug.LogError($"SaveManager: no se pudo cargar la escena: {error.Message}", this);
+        }
     }
 
     public void ApplyPendingLoad()
@@ -101,16 +111,16 @@ public class SaveManager : MonoBehaviour
             player.transform.position = data.playerPosicion;
 
             Player p = player.GetComponent<Player>();
-            if (p != null) 
+            if (p != null)
             {
                 if ((int)p.EstadoPlayer == data.playerEstado)
                 {
-                    Player.Estados estadoTemporal = (p.EstadoPlayer == Player.Estados.Andando) 
-                        ? Player.Estados.Agachado 
+                    Player.Estados estadoTemporal = (p.EstadoPlayer == Player.Estados.Andando)
+                        ? Player.Estados.Agachado
                         : Player.Estados.Andando;
                     p.CambiarEstado(estadoTemporal);
                 }
-                
+
                 p.CambiarEstado((Player.Estados)data.playerEstado);
             }
 
@@ -127,7 +137,7 @@ public class SaveManager : MonoBehaviour
                 foreach (string id in data.inventarioItems)
                 {
                     Objeto obj = ObjetoDataBase.Instance.GetById(id);
-                    if (obj != null) 
+                    if (obj != null)
                     {
                         inv.AddObjetoDesdeSave(obj);
                         Debug.Log($"   ✅ Cargando objeto: {obj.id}");
@@ -234,7 +244,7 @@ public class SaveManager : MonoBehaviour
 
         // Limpiar la lista en memoria
         allSaves.Clear();
-        
+
         Debug.Log("Todos los guardados han sido eliminados.");
     }
 
@@ -259,9 +269,9 @@ public class SaveManager : MonoBehaviour
 
     public string EscenaPendienteDeCarga
     {
-        get 
-        { 
-            return pendingLoad != null ? pendingLoad.sceneName : ""; 
+        get
+        {
+            return pendingLoad != null ? pendingLoad.sceneName : "";
         }
     }
 
@@ -269,5 +279,37 @@ public class SaveManager : MonoBehaviour
     {
         pendingLoad = null;
         Debug.Log("Carga pendiente cancelada. Iniciando partida limpia.");
+    }
+    private static bool ValidarSave(ClaseSave data)
+    {
+        if (data == null || !Guid.TryParse(data.saveId, out _) ||
+            string.IsNullOrWhiteSpace(data.sceneName) ||
+            data.playerVidas <= 0 || data.playerVidas > Constantes.VIDASINICIALES ||
+            !Enum.IsDefined(typeof(Player.Estados), data.playerEstado))
+            return false;
+
+        Vector3 posicion = data.playerPosicion;
+        if (float.IsNaN(posicion.x) || float.IsInfinity(posicion.x) ||
+            float.IsNaN(posicion.y) || float.IsInfinity(posicion.y) ||
+            float.IsNaN(posicion.z) || float.IsInfinity(posicion.z))
+            return false;
+
+        data.inventarioItems ??= new List<string>();
+        data.objetosRecogidos ??= new List<string>();
+        data.saveName ??= "Guardado";
+        data.date ??= string.Empty;
+        return data.inventarioItems.Count <= Constantes.OBJETOSMAXIMOS &&
+            data.inventarioItems.TrueForAll(id => !string.IsNullOrWhiteSpace(id)) &&
+            data.objetosRecogidos.TrueForAll(id => !string.IsNullOrWhiteSpace(id));
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ReiniciarEstado()
+    {
+        Instance = null;
+        objetosRecogidos.Clear();
+    }
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 }

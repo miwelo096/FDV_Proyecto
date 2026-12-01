@@ -56,6 +56,8 @@ public class PlayerVidas : MonoBehaviour
         Debug.Log($"Vidas restantes: {vidas}");
         if (vidas == 0)
         {
+            SaveManager.objetosRecogidos.Clear();
+            if (SaveManager.Instance != null) SaveManager.Instance.CancelarCargaPendiente();
             SceneManager.LoadScene(gameObject.scene.name);
         }
     }
