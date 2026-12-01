@@ -21,7 +21,7 @@ public class conectarVPN : MonoBehaviour
     void Start()
     {
         vpnActivada = false;
-        
+
         if (panelInicio == null)
         {
             Debug.LogError($"No asignado GameObject a panelInicio ({name})");
@@ -111,13 +111,12 @@ public class conectarVPN : MonoBehaviour
         vpnActivada = !vpnActivada; // Cambia de true a false o viceversa
 
         if (vpnActivada)
-        {   
+        {
             GameManager.PuzzleCompletado(gameObject.scene, 1f);
             imagenOn.SetActive(true);
             imagenOff.SetActive(false);
             botonConnect.SetActive(false);
             botonDisconnect.SetActive(true);
-            Debug.Log("VPN Conectada");
         }
         else
         {
@@ -125,7 +124,6 @@ public class conectarVPN : MonoBehaviour
             imagenOff.SetActive(true);
             botonConnect.SetActive(true);
             botonDisconnect.SetActive(false);
-            Debug.Log("VPN Desconectada");
         }
     }
 
@@ -133,13 +131,11 @@ public class conectarVPN : MonoBehaviour
     {
         if(vpnActivada)
         {
-            Debug.Log("Accediendo a la web de la UPM...");
             panelApps.SetActive(false);
             panelFin.SetActive(true);
         }
         else
         {
-            Debug.Log("No se puede acceder a la web. La VPN no está conectada.");
             panelApps.SetActive(false);
             panelInicio.SetActive(true);
         }

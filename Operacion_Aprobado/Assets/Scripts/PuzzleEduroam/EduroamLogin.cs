@@ -11,8 +11,8 @@ public class EduroamLogin : MonoBehaviour
     public TextMeshProUGUI textoError; // Un texto para mostrar si fallan los datos
 
     [Header("Configuración")]
-    public string usuarioCorrecto = "XXX.X@alumnos.upm.es"; // Cambia XXX.X 
-    public string contrasenaCorrecta = "YYYYYYYY"; // Cambia YYYYYYYY 
+    public string usuarioCorrecto = "XXX.X@alumnos.upm.es"; // Cambia XXX.X
+    public string contrasenaCorrecta = "YYYYYYYY"; // Cambia YYYYYYYY
     public string siguienteEscena = "SampleScene";
 
 
@@ -33,7 +33,7 @@ public class EduroamLogin : MonoBehaviour
     }
 
     public void PulsarConectar()
-    {   
+    {
 
         StartCoroutine(ComprobarConexion());
     }
@@ -46,10 +46,9 @@ public class EduroamLogin : MonoBehaviour
 
         if (usuarioInput == Constantes.USUARIOCORRECTO &&
             contrasenaInput == Constantes.CONTRASEÑACORRECTA)
-        {   
+        {
 
             GameManager.PuzzleCompletado(gameObject.scene);
-            Debug.Log("Login correcto. Volviendo al juego...");
             textoError.text = "Datos correctos.";
             textoError.color = Color.green;
 
@@ -59,12 +58,11 @@ public class EduroamLogin : MonoBehaviour
                 !PauseMenu.IsPaused &&
                 !InputManager.PausaPulsadaEsteFrame);
 
-            
+
             PulsarCancelar();
         }
         else
         {
-            Debug.Log("Usuario o contraseña incorrectos.");
 
             if (textoError != null)
             {
@@ -79,7 +77,7 @@ public class EduroamLogin : MonoBehaviour
 
     // Función que se ejecutará al pulsar el botón "Cancelar"
     public void PulsarCancelar()
-    {   
+    {
 
         GameManager.SalirPuzzle(gameObject.scene);
     }

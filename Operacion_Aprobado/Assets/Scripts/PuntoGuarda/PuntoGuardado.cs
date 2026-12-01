@@ -137,6 +137,5 @@ public class PuntoGuardado : MonoBehaviour, IInteractuable
         if (!menuAbiertoPorEstePunto || SaveManager.Instance == null) return;
         SaveManager.Instance.DeleteAllSaves();
         RefreshSaveList();
-        Debug.Log("Se han borrado todos los guardados.");
     }
 }

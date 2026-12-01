@@ -42,7 +42,7 @@ public class ObjetoSonido : MonoBehaviour
         cuerpo.linearVelocity = velocidadGuardada;
         cuerpo.angularVelocity = velocidadAngularGuardada;
         movimientoGuardado = false;
-    }    
+    }
     private void Start()
     {
         if (ondaSonoraPrefab == null)
@@ -98,7 +98,6 @@ public class ObjetoSonido : MonoBehaviour
 
         foreach (Collider2D enemy in enemiesInRange)
         {
-            Debug.Log("Se ha escuchado un objeto romperse" + enemy);
             // TODO: cambiar estado del enemigo que lo ha oido a SOSPECHA
         }
 

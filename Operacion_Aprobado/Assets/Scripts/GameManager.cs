@@ -127,7 +127,6 @@ public class GameManager : MonoBehaviour
     {
         if (InPuzzle)
         {
-            Debug.Log("Ya se está en un puzzle");
             return;
         }
 

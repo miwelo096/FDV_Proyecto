@@ -19,7 +19,7 @@ public class LanzarObjeto : MonoBehaviour
         paraLanzar = false;
         camara = Camera.main;
         inventarioScript = GetComponent<Inventario>();
-        
+
         GameAsserts.IsValidReference(puntoDeLanzamiento, $"puntoDeLanzamiento ({name})");
         GameAsserts.IsValidReference(inventarioScript, $"inventarioScript ({name})");
         GameAsserts.IsValidReference(camara, $"camara ({name})");
@@ -61,9 +61,6 @@ public class LanzarObjeto : MonoBehaviour
 
         if (!VerificarDisponibilidadObjeto())
         {
-            Debug.Log(
-                "LanzarObjeto: el objeto preparado ya no está disponible.",
-                this);
             CancelarLanzamiento();
             return;
         }
@@ -165,7 +162,6 @@ public class LanzarObjeto : MonoBehaviour
 
         if (!inventarioScript.IsNotEmpty)
         {
-            Debug.Log("Inventario vacío.", this);
             return;
         }
 
@@ -173,9 +169,6 @@ public class LanzarObjeto : MonoBehaviour
 
         if (candidato == null)
         {
-            Debug.Log(
-                "No se ha encontrado un objeto lanzable en el inventario.",
-                this);
             return;
         }
 
@@ -195,7 +188,7 @@ public class LanzarObjeto : MonoBehaviour
     /// <summary>
     /// Confirma que el objeto preparado sigue disponible para lanzarse
     /// </summary>
-    /// 
+    ///
     /// <returns>True si sigue disponible</returns>
     bool VerificarDisponibilidadObjeto()
     {
@@ -225,9 +218,6 @@ public class LanzarObjeto : MonoBehaviour
 
         if (!paraLanzar || !VerificarDisponibilidadObjeto())
         {
-            Debug.Log(
-                "LanzarObjeto: el objeto preparado ya no está disponible.",
-                this);
             CancelarLanzamiento();
             return;
         }
@@ -277,7 +267,7 @@ public class LanzarObjeto : MonoBehaviour
             return;
         }
 
-        
+
         Vector2 posicionRaton =
             camara.ScreenToWorldPoint(InputManager.PosicionRaton);
 
@@ -286,9 +276,6 @@ public class LanzarObjeto : MonoBehaviour
 
         if (direccion == Vector2.zero)
         {
-            Debug.Log(
-                "LanzarObjeto: dirección nula. Se cancela sin consumir el objeto.",
-                this);
             CancelarLanzamiento();
             return;
         }
@@ -328,7 +315,6 @@ public class LanzarObjeto : MonoBehaviour
             return;
         }
 
-        Debug.Log("Lanzamiento completado");
         ResetearEstado();
     }
 
@@ -337,7 +323,6 @@ public class LanzarObjeto : MonoBehaviour
     /// </summary>
     void CancelarLanzamiento()
     {
-        Debug.Log("Lanzamiento cancelado");
 
         ResetearEstado();
     }
@@ -347,7 +332,7 @@ public class LanzarObjeto : MonoBehaviour
     /// <summary>
     /// Obtiene el primer objeto lanzable del inventario.
     /// </summary>
-    /// 
+    ///
     /// <returns>Primer objeto lanzable del inventario</returns>
     ObjetoLanzable obtenerPrimerLanzable()
     {

@@ -53,7 +53,6 @@ public class PlayerVidas : MonoBehaviour
         vidas = Mathf.Max(vidas - 1, 0);
         tiempoInvulnerable = Constantes.TIEMPOINVULNERABLE;
 
-        Debug.Log($"Vidas restantes: {vidas}");
         if (vidas == 0)
         {
             SaveManager.objetosRecogidos.Clear();
