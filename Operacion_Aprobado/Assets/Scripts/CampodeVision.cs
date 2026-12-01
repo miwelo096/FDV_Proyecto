@@ -17,8 +17,9 @@ public class CampodeVision : MonoBehaviour
     private LineRenderer lineaIzquierda;
     private Player player;
     private bool avisoReferenciaAusente = false;
+    private Material materialVision;
 
-    
+
     void Start()
     {
         GameObject p = GameObject.FindGameObjectWithTag(Constantes.PLAYERTAG);
@@ -26,10 +27,11 @@ public class CampodeVision : MonoBehaviour
         {
             objetivo = p.transform;
             player = p.GetComponent<Player>();
-        } 
+        }
 
         lineaDerecha = CrearLinea("VisionDer");
         lineaIzquierda = CrearLinea("VisionIzq");
+        if (lineaDerecha == null || lineaIzquierda == null) enabled = false;
     }
 
     private void OnEnable()
@@ -47,6 +49,8 @@ public class CampodeVision : MonoBehaviour
 
     private void OnDisable()
     {
+        Viendo = false;
+        Objetivo = null;
         if (lineaDerecha != null)
         {
             lineaDerecha.enabled = false;
@@ -61,13 +65,23 @@ public class CampodeVision : MonoBehaviour
     // visualizar campo de vision
     LineRenderer CrearLinea(string nombre)
     {
+        if (materialVision == null)
+        {
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader == null)
+            {
+                Debug.LogError("CampodeVision: no se encuentra el shader de las líneas.", this);
+                return null;
+            }
+            materialVision = new Material(shader);
+        }
         GameObject go = new GameObject(nombre);
         go.transform.SetParent(transform);
         LineRenderer lr = go.AddComponent<LineRenderer>();
         lr.positionCount = 2;
         lr.startWidth = 0.05f;
         lr.endWidth = 0.05f;
-        lr.material = new Material(Shader.Find("Sprites/Default"));
+        lr.sharedMaterial = materialVision;
         lr.startColor = Color.yellow;
         lr.endColor = Color.yellow;
         return lr;
@@ -75,6 +89,7 @@ public class CampodeVision : MonoBehaviour
 
     void Update()
     {
+        if (lineaDerecha == null || lineaIzquierda == null) return;
         Viendo = false;
         Objetivo = null;
 
@@ -85,7 +100,7 @@ public class CampodeVision : MonoBehaviour
                 string motivo = objetivo == null
                     ? $"No hay objetivo con el tag '{Constantes.PLAYERTAG}' o ha desaparecido."
                     : "El objetivo no tiene un componente Player válido.";
-                
+
                 Debug.LogWarning($"{name}: {motivo}", this);
                 avisoReferenciaAusente = true;
             }
@@ -93,7 +108,7 @@ public class CampodeVision : MonoBehaviour
         else
         {
             avisoReferenciaAusente = false;
-            
+
             Vector2 dir = objetivo.position - transform.position;
 
             Viendo = dir.magnitude <= distancia
@@ -105,7 +120,7 @@ public class CampodeVision : MonoBehaviour
                     obstaculos
                 ).collider == null
                 && player.EstadoPlayer != Player.Estados.Escondido;
-            
+
             Objetivo = Viendo ? objetivo : null;
         }
 
@@ -132,7 +147,11 @@ public class CampodeVision : MonoBehaviour
             lineaIzquierda.startColor = colorVision;
             lineaIzquierda.endColor = colorVision;
 
-            Debug.Log($"{name}: {(Viendo ? "Te veo" : "Te perdí")}", this);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (materialVision != null) Destroy(materialVision);
     }
 }
