@@ -39,9 +39,6 @@ public class Puerta : MonoBehaviour, IInteractuable
             {
                 AbrirPuerta();
             }
-            else
-            {
-            }
         }
         else
         {

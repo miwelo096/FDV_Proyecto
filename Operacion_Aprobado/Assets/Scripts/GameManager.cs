@@ -21,7 +21,6 @@ public class GameManager : MonoBehaviour
 
     private bool mostrandoPanelCompletado = false;
     private float temporizadorCierre = 0f;
-    private Scene escenaPuzzleActual;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ReiniciarEstado()
@@ -56,7 +55,6 @@ public class GameManager : MonoBehaviour
             if (temporizadorCierre <= 0f)
             {
                 mostrandoPanelCompletado = false;
-                escenaPuzzleActual = default;
             }
         }
     }
@@ -184,7 +182,7 @@ public class GameManager : MonoBehaviour
         AplicarEstadoGlobal();
     }
 
-    public static void PuzzleCompletado(Scene escenaPuzzle, float autoCerrarSegundos = 0f)
+    public static void PuzzleCompletado(Scene escenaPuzzle, float segundosMensaje = 0f)
     {
         if (!InPuzzle || cerrandoPuzzle) return;
 
@@ -197,9 +195,8 @@ public class GameManager : MonoBehaviour
         GameManager gm = FindAnyObjectByType<GameManager>();
         if (gm == null || !gm.isActiveAndEnabled) return;
 
-        gm.escenaPuzzleActual = escenaPuzzle;
         gm.mostrandoPanelCompletado = true;
-        gm.temporizadorCierre = autoCerrarSegundos;
+        gm.temporizadorCierre = segundosMensaje;
     }
 
     // Dibuja el texto directamente en pantalla sin fondo
@@ -264,7 +261,6 @@ public class GameManager : MonoBehaviour
                     {
                         gm.mostrandoPanelCompletado = false;
                         gm.temporizadorCierre = 0f;
-                        gm.escenaPuzzleActual = default;
                     }
 
                     if (gm != null && gm.mainScene != null)

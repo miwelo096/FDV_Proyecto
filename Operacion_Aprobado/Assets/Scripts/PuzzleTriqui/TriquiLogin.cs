@@ -10,18 +10,17 @@ public class TriquiLogin : MonoBehaviour
     public GameObject panelTerminal;
 
     [Header("Elementos del Terminal")]
-    public TextMeshProUGUI textoTerminal; 
+    public TextMeshProUGUI textoTerminal;
     public TMP_InputField inputTerminal;
-    public ScrollRect scrollRect; 
+    public ScrollRect scrollRect;
 
     [Header("Configuración")]
-    // public string SiguienteEscena = Constantes.ESCENAPRINCIPAL;
     private string usuarioCorrecto;
     private string contrasenaCorrecta;
 
     // Variables de estado del juego
     // 0: Pidiendo usuario, 1: Pidiendo "yes", 2: Pidiendo contraseña, 3: Terminal normal
-    private int estadoLogin = 0; 
+    private int estadoLogin = 0;
     private bool enCarpetaSecreta = false;
 
     void Start()
@@ -35,7 +34,7 @@ public class TriquiLogin : MonoBehaviour
         // Todo empieza cerrado
         panelVentanilla.SetActive(false);
         panelTerminal.SetActive(false);
-        
+
         // Configuramos el input para que al pulsar Enter se envíe el comando
         inputTerminal.onSubmit.AddListener(ProcesarComando);
         inputTerminal.ActivateInputField();
@@ -123,7 +122,7 @@ public class TriquiLogin : MonoBehaviour
         if (estadoLogin == 0)
         {
             string comandoEsperado = "ssh " + usuarioCorrecto.ToLower();
-            
+
             if (cmd == comandoEsperado)
             {
                 textoTerminal.text += "The authenticity of host 'triqui.fi.upm.es' can't be established.\n";
@@ -152,11 +151,11 @@ public class TriquiLogin : MonoBehaviour
         else if (estadoLogin == 2)
         {
             // Ocultamos la contraseña que se acaba de escribir en el historial
-            textoTerminal.text = textoTerminal.text.Replace(comando, ""); 
+            textoTerminal.text = textoTerminal.text.Replace(comando, "");
 
             // Usamos comando.Trim() porque el jugador podría meter espacios sin querer
             if (comando.Trim() == contrasenaCorrecta)
-            {   
+            {
                 textoTerminal.text += "\nConexión establecida.\n";
                 textoTerminal.text += "Bienvenido a Triqui (triqui.fi.upm.es)\n> ";
                 estadoLogin = 3; // Pasamos al terminal normal
@@ -200,7 +199,7 @@ public class TriquiLogin : MonoBehaviour
 
         inputTerminal.text = "";
         inputTerminal.ActivateInputField();
-        
+
     }
 
 }

@@ -1,6 +1,3 @@
-using System.Runtime.CompilerServices;
-using UnityEngine;
-
 public static class Constantes
 {
     // Tags

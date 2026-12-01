@@ -1,8 +1,8 @@
 using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
-using System.Collections.Generic;
-using UnityEngine.SceneManagement;
+
+
+
+
 
 public class LoadMenu : MonoBehaviour
 {

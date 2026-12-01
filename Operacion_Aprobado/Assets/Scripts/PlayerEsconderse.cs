@@ -27,7 +27,7 @@ public class PlayerEsconderse : MonoBehaviour
         if (player == null) return;
         Collider2D colliderEscondite = Physics2D.OverlapPoint(
             transform.position,
-            LayerMask.GetMask("Mesa"));
+            LayerMask.GetMask(Constantes.MESALAYER));
 
         if (colliderEscondite != null)
         {

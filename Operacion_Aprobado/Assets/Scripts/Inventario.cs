@@ -1,6 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
-using Unity.VisualScripting;
+
 
 [RequireComponent(typeof(Collider2D))]
 public class Inventario : MonoBehaviour

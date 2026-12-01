@@ -1,6 +1,6 @@
 using UnityEngine;
 using TMPro;
-using UnityEngine.SceneManagement;
+
 using System.Collections;
 
 public class EduroamLogin : MonoBehaviour
@@ -10,10 +10,6 @@ public class EduroamLogin : MonoBehaviour
     public TMP_InputField campoContrasena;
     public TextMeshProUGUI textoError; // Un texto para mostrar si fallan los datos
 
-    [Header("Configuración")]
-    public string usuarioCorrecto = "XXX.X@alumnos.upm.es"; // Cambia XXX.X
-    public string contrasenaCorrecta = "YYYYYYYY"; // Cambia YYYYYYYY
-    public string siguienteEscena = "SampleScene";
 
 
     void Start()

@@ -219,8 +219,8 @@ public class Player : MonoBehaviour
             nuevoEstado == Estados.Agachado ||
             nuevoEstado == Estados.Escondido;
 
-        int capaJugador = LayerMask.NameToLayer("Player");
-        int capaMesa = LayerMask.NameToLayer("Mesa");
+        int capaJugador = LayerMask.NameToLayer(Constantes.PLAYERLAYER);
+        int capaMesa = LayerMask.NameToLayer(Constantes.MESALAYER);
 
         if (Physics2D.GetIgnoreLayerCollision(capaJugador, capaMesa)
             != posturaBaja)

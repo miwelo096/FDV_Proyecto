@@ -45,7 +45,7 @@ public class InventarioMenu : MonoBehaviour
     }
 
     /// <summary>
-    /// Abre el inventario activando sus paneles y deteniendo el tiempo.
+    /// Abre el panel del inventario dentro de la pausa.
     /// </summary>
     void AbrirInventario()
     {
@@ -56,7 +56,7 @@ public class InventarioMenu : MonoBehaviour
     }
 
     /// <summary>
-    /// Cierra el inventario desactivando sus paneles y reactivando el tiempo.
+    /// Cierra el panel del inventario.
     /// </summary>
     void CerrarIventario()
     {

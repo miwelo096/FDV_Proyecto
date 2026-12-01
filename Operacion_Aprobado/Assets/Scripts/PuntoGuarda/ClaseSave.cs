@@ -16,17 +16,11 @@ public class ClaseSave
     public int playerVidas;
     public int playerEstado;
 
-    // Narrativa
-    // public string narrativa;
-    // public List<string> narrativaFlags = new List<string>();
 
     // Inventario
     public List<string> inventarioItems = new List<string>();
 
-    // Estado del enemigo y objetos recogidos
-    public List<string> defeatedEnemigos = new List<string>();
+    // Objetos recogidos
     public List<string> objetosRecogidos = new List<string>();
 
-    // Posición del punto de guardado
-    public Vector3 savePointPosition;
 }
