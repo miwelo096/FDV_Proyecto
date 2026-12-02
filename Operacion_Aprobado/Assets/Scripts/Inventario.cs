@@ -152,10 +152,10 @@ public class Inventario : MonoBehaviour
     }
 
     /// <summary>
-    /// Elimina el objeto del inventario y actualiza la interfaz de inventario.
+    /// Comprueba el estado, la pertenencia del objeto y las referencias de interfaz.
     /// </summary>
     ///
-    /// <param name="objeto">Objeto a eliminar</param>
+    /// <param name="objeto">Objeto que se quiere modificar</param>
     private bool PuedeModificar(Objeto objeto)
     {
         if (!isActiveAndEnabled || GameManager.InPuzzle) return false;
