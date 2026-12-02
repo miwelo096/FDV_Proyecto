@@ -19,36 +19,34 @@ public class PuzzleBoardManager : MonoBehaviour
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
-    {   
+    {
         totalPosiciones = Constantes.FILASCOLUMNAS*Constantes.FILASCOLUMNAS;
+        if (originalSprites == null || originalSprites.Count < totalPosiciones - 1)
+        {
+            Debug.LogError("PuzzleDraco: faltan sprites para las piezas del tablero.", this);
+            enabled = false;
+            return;
+        }
+        for (int i = 0; i < totalPosiciones - 1; i++)
+        {
+            if (originalSprites[i] == null)
+            {
+                Debug.LogError($"PuzzleDraco: falta el sprite de la pieza {i}.", this);
+                enabled = false;
+                return;
+            }
+        }
         estaMoviendo = false;
         estaTerminado = false;
         boardState = new int[totalPosiciones];
         piezasVisuales = new GameObject[totalPosiciones];
-
-        if (originalSprites != null)
-        {
-            int i = 0;
-            foreach (Sprite sprite in originalSprites)
-            {
-                if (sprite == null)
-                {
-                    Debug.LogError("Sprite_" + i + " no añadido (PuzzleDraco)");
-                }
-                i++;
-            }
-        }
-        else
-        {
-            Debug.LogError("Lista 'origSprites' es null (PuzzleDraco)");
-        }
 
         // Pone en orden los indices de las piezas
         for (int i = 0; i<boardState.Length; i++)
         {
             boardState[i] = i;
         }
-        
+
         TableroAleatorio();
         InicializarTablero();
     }
@@ -74,7 +72,7 @@ public class PuzzleBoardManager : MonoBehaviour
             int indiceAleatorio = Random.Range(0, indicesVecinos.Count);
             int indiceMovimiento = indicesVecinos[indiceAleatorio];
 
-            ultimoIndice = indiceMovimiento;
+            ultimoIndice = indice;
 
             int temp = boardState[indice];
             boardState[indice] = boardState[indiceMovimiento];
@@ -84,7 +82,10 @@ public class PuzzleBoardManager : MonoBehaviour
         // En caso de que el tablero esté ordenado, se reorganiza de nuevo aleatoriamente.
         if (EstaOrdenado())
         {
-            TableroAleatorio();
+            int vacio = System.Array.IndexOf(boardState, totalPosiciones - 1);
+            int vecino = ComprobarPiezasVecinas(vacio)[0];
+            boardState[vacio] = boardState[vecino];
+            boardState[vecino] = totalPosiciones - 1;
         }
     }
 
@@ -123,7 +124,7 @@ public class PuzzleBoardManager : MonoBehaviour
     /// <summary>
     /// Obtiene los indices de las posibles piezas vecinas (Arriba, abajo, derecha, izquierda).
     /// </summary>
-    /// 
+    ///
     /// <param name="indice">Indice de la pieza a comprobar</param>
     /// <returns>Lista con los indices de las piezas vecinas</returns>
     List<int> ComprobarPiezasVecinas(int indice)
@@ -144,7 +145,7 @@ public class PuzzleBoardManager : MonoBehaviour
     /// <summary>
     /// Se calcula la posición de la pieza en la escena.
     /// </summary>
-    /// 
+    ///
     /// <param name="indice">Indice de la pieza</param>
     /// <returns>Vector3 con la posicion de la pieza</returns>
     Vector2 Posicion(int indice)
@@ -160,7 +161,7 @@ public class PuzzleBoardManager : MonoBehaviour
     /// <summary>
     /// Si no hay otra pieza moviendose, mueve la pieza a la posicion vacia.
     /// </summary>
-    /// 
+    ///
     /// <param name="idPiezaAMover">Indice de la pieza a mover</param>
     public void IntentarMoverPieza(int idPiezaAMover)
     {
@@ -197,7 +198,7 @@ public class PuzzleBoardManager : MonoBehaviour
     /// Desliza la pieza y comprueba si se ha completado el juego.
     /// En caso de que el juego se haya completado, cambia la escena.
     /// </summary>
-    /// 
+    ///
     /// <param name="pieza">GameObject de la pieza a mover</param>
     /// <param name="nuevoIndice">Indice de la nueva posición de la pieza</param>
     /// <returns></returns>
@@ -209,6 +210,8 @@ public class PuzzleBoardManager : MonoBehaviour
         while (Vector2.Distance(
             pieza.transform.position, posicionObjetivo) > 0.01f)
         {
+            yield return new WaitUntil(() =>
+                !PauseMenu.IsPaused && !InputManager.PausaPulsadaEsteFrame);
             pieza.transform.position = Vector2.Lerp(
                 pieza.transform.position,
                 posicionObjetivo,
@@ -224,13 +227,12 @@ public class PuzzleBoardManager : MonoBehaviour
         {
             estaTerminado = true;
 
-            yield return new WaitForSeconds(1f);
-            yield return new WaitUntil(() => !PauseMenu.IsPaused);
+            yield return EsperarSinPausa(1f);
 
             // Mostrar texto y autocerrar
             GameManager.PuzzleCompletado(gameObject.scene, 1f);
-            
-            yield return new WaitForSeconds(1f);
+
+            yield return EsperarSinPausa(1f);
             GameManager.SalirPuzzle(gameObject.scene);
 
         }
@@ -239,7 +241,7 @@ public class PuzzleBoardManager : MonoBehaviour
     /// <summary>
     /// Comprueba si el tablero está ordenado correctamente.
     /// </summary>
-    /// 
+    ///
     /// <returns>True si está ordenado</returns>
     bool EstaOrdenado()
     {
@@ -248,5 +250,15 @@ public class PuzzleBoardManager : MonoBehaviour
             if (boardState[i] >= boardState[i+1]) return false;
         }
         return true;
+    }
+
+    private IEnumerator EsperarSinPausa(float segundos)
+    {
+        while (segundos > 0f)
+        {
+            yield return null;
+            if (!PauseMenu.IsPaused && !InputManager.PausaPulsadaEsteFrame)
+                segundos -= Time.deltaTime;
+        }
     }
 }
