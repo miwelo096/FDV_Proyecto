@@ -31,6 +31,12 @@ public class TriquiLogin : MonoBehaviour
         GameAsserts.IsValidReference(panelVentanilla, $"panelVentanilla ({name})");
         GameAsserts.IsValidReference(panelTerminal, $"panelTerminal ({name})");
 
+        if (panelVentanilla == null || panelTerminal == null || textoTerminal == null || inputTerminal == null)
+        {
+            Debug.LogError("TriquiLogin: faltan paneles, texto o campo del terminal.", this);
+            enabled = false;
+            return;
+        }
         // Todo empieza cerrado
         panelVentanilla.SetActive(false);
         panelTerminal.SetActive(false);
@@ -91,15 +97,18 @@ public class TriquiLogin : MonoBehaviour
 
     public void AbrirTerminal()
     {
+        if (!isActiveAndEnabled || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         panelVentanilla.SetActive(false);
         panelTerminal.SetActive(true);
         textoTerminal.text = "upm@etsiinf:~/Escritorio$ ";
         inputTerminal.text = "";
         estadoLogin = 0;
+        enCarpetaSecreta = false;
     }
 
     public void CerrarTerminal()
     {
+        if (!isActiveAndEnabled || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         panelTerminal.SetActive(false);
     }
 
@@ -112,10 +121,12 @@ public class TriquiLogin : MonoBehaviour
 
     public void ProcesarComando(string comando)
     {
-        if (string.IsNullOrEmpty(comando)) return;
+        if (!isActiveAndEnabled || panelTerminal == null || !panelTerminal.activeInHierarchy ||
+            PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame ||
+            string.IsNullOrWhiteSpace(comando)) return;
 
         // Escribimos lo que el jugador ha tecleado en la pantalla
-        textoTerminal.text += comando + "\n";
+        textoTerminal.text += estadoLogin == 2 ? "\n" : comando + "\n";
         string cmd = comando.ToLower().Trim();
 
         // Evaluamos en qué estado estamos
@@ -151,7 +162,6 @@ public class TriquiLogin : MonoBehaviour
         else if (estadoLogin == 2)
         {
             // Ocultamos la contraseña que se acaba de escribir en el historial
-            textoTerminal.text = textoTerminal.text.Replace(comando, "");
 
             // Usamos comando.Trim() porque el jugador podría meter espacios sin querer
             if (comando.Trim() == contrasenaCorrecta)
@@ -200,6 +210,11 @@ public class TriquiLogin : MonoBehaviour
         inputTerminal.text = "";
         inputTerminal.ActivateInputField();
 
+    }
+
+    private void OnDestroy()
+    {
+        if (inputTerminal != null) inputTerminal.onSubmit.RemoveListener(ProcesarComando);
     }
 
 }

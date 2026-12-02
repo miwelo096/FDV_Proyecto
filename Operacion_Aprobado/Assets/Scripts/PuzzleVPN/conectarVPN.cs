@@ -20,46 +20,15 @@ public class conectarVPN : MonoBehaviour
 
     void Start()
     {
+        if (panelInicio == null || panelApps == null || panelVPN == null || panelFin == null ||
+            panelSorpresa == null || imagenOn == null || imagenOff == null ||
+            botonConnect == null || botonDisconnect == null)
+        {
+            Debug.LogError("conectarVPN: faltan referencias de los paneles o sus controles.", this);
+            enabled = false;
+            return;
+        }
         vpnActivada = false;
-
-        if (panelInicio == null)
-        {
-            Debug.LogError($"No asignado GameObject a panelInicio ({name})");
-        }
-        if (panelApps == null)
-        {
-            Debug.LogError($"No asignado GameObject a panelApps ({name})");
-        }
-        if (panelVPN == null)
-        {
-            Debug.LogError($"No asignado GameObject a panelVPN ({name})");
-        }
-        if (panelFin == null)
-        {
-            Debug.LogError($"No asignado GameObject a panelFin ({name})");
-        }
-        if (panelSorpresa == null)
-        {
-            Debug.LogError($"No asignado GameObject a panelSorpresa ({name})");
-        }
-        if (imagenOn == null)
-        {
-            Debug.LogError($"No asignado GameObject a imagenOn ({name})");
-        }
-        if (imagenOff == null)
-        {
-            Debug.LogError($"No asignado GameObject a imagenOff ({name})");
-        }
-        if (botonConnect == null)
-        {
-            Debug.LogError($"No asignado GameObject a botonConnect ({name})");
-        }
-        if (botonDisconnect == null)
-        {
-            Debug.LogError($"No asignado GameObject a botonDisconnect ({name})");
-        }
-
-        // Al empezar, solo mostramos la pantalla de inicio
         panelInicio.SetActive(true);
         panelApps.SetActive(false);
         panelVPN.SetActive(false);
@@ -75,12 +44,14 @@ public class conectarVPN : MonoBehaviour
 
     public void PulsarCerrar()
     {
+        if (!isActiveAndEnabled || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         panelInicio.SetActive(false);
         panelApps.SetActive(true);
     }
 
     public void PulsarOpenVPN()
     {
+        if (!isActiveAndEnabled || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         if(vpnActivada)
         {
             imagenOn.SetActive(true);
@@ -101,6 +72,7 @@ public class conectarVPN : MonoBehaviour
 
     public void PulsarVolver()
     {
+        if (!isActiveAndEnabled || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         panelVPN.SetActive(false);
         panelSorpresa.SetActive(false);
         panelApps.SetActive(true);
@@ -108,6 +80,7 @@ public class conectarVPN : MonoBehaviour
 
     public void PulsarConnect()
     {
+        if (!isActiveAndEnabled || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         vpnActivada = !vpnActivada; // Cambia de true a false o viceversa
 
         if (vpnActivada)
@@ -129,6 +102,7 @@ public class conectarVPN : MonoBehaviour
 
     public void PulsarSafari()
     {
+        if (!isActiveAndEnabled || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         if(vpnActivada)
         {
             panelApps.SetActive(false);
@@ -143,12 +117,14 @@ public class conectarVPN : MonoBehaviour
 
     public void PulsarSorpresa()
     {
+        if (!isActiveAndEnabled || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         panelApps.SetActive(false);
         panelSorpresa.SetActive(true);
     }
 
     public void PulsarSalir()
     {
+        if (PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         GameManager.SalirPuzzle(gameObject.scene);
     }
 }
