@@ -9,6 +9,8 @@ public class EduroamLogin : MonoBehaviour
     public TMP_InputField campoUsuario;
     public TMP_InputField campoContrasena;
     public TextMeshProUGUI textoError; // Un texto para mostrar si fallan los datos
+    private bool comprobando;
+    private bool saliendo;
 
 
 
@@ -26,11 +28,15 @@ public class EduroamLogin : MonoBehaviour
         {
             Debug.LogError($"No asignado input field a textoError ({name})");
         }
+        if (campoUsuario == null || campoContrasena == null || textoError == null)
+            enabled = false;
     }
 
     public void PulsarConectar()
     {
-
+        if (!isActiveAndEnabled || comprobando || saliendo || PauseMenu.IsPaused ||
+            InputManager.PausaPulsadaEsteFrame) return;
+        comprobando = true;
         StartCoroutine(ComprobarConexion());
     }
 
@@ -48,7 +54,13 @@ public class EduroamLogin : MonoBehaviour
             textoError.text = "Datos correctos.";
             textoError.color = Color.green;
 
-            yield return new WaitForSeconds(1.5f);
+            float espera = 1.5f;
+            while (espera > 0f)
+            {
+                yield return null;
+                if (!PauseMenu.IsPaused && !InputManager.PausaPulsadaEsteFrame)
+                    espera -= Time.deltaTime;
+            }
 
             yield return new WaitUntil(() =>
                 !PauseMenu.IsPaused &&
@@ -67,6 +79,7 @@ public class EduroamLogin : MonoBehaviour
             }
 
             campoContrasena.text = "";
+            comprobando = false;
         }
     }
 
@@ -74,7 +87,17 @@ public class EduroamLogin : MonoBehaviour
     // Función que se ejecutará al pulsar el botón "Cancelar"
     public void PulsarCancelar()
     {
-
+        if (saliendo || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
+        saliendo = true;
+        StopAllCoroutines();
+        comprobando = false;
         GameManager.SalirPuzzle(gameObject.scene);
+    }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        comprobando = false;
+        saliendo = false;
     }
 }
