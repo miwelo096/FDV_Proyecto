@@ -18,6 +18,7 @@ Recording/
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
 *.tmp
 *.user
@@ -31,6 +32,7 @@ Recording/
 
 # Errores
 sysinfo.txt
+mono_crash.*.json
 
 # Visual Studio Code
 .vscode/
