@@ -81,6 +81,8 @@ public class ObjetoSonido : MonoBehaviour
     {
         if (yaEmitido) return;
         yaEmitido = true;
+        Vector2 origenSonido = transform.position;
+        float radioSonido = Constantes.SONIDORAD * 0.5f;
 
         if (ondaSonoraPrefab != null)
         {
@@ -90,16 +92,17 @@ public class ObjetoSonido : MonoBehaviour
                 Quaternion.identity,
                 transform.parent);
 
-            onda.transform.localScale = new Vector2(Constantes.SONIDORAD, Constantes.SONIDORAD);
+            onda.transform.localScale = new Vector3(Constantes.SONIDORAD, Constantes.SONIDORAD, 1f);
+            SpriteRenderer visual = onda.GetComponent<SpriteRenderer>();
+            if (visual != null && visual.sprite != null)
+            {
+                Bounds alcance = visual.bounds;
+                origenSonido = alcance.center;
+                radioSonido = Mathf.Max(alcance.extents.x, alcance.extents.y);
+            }
         }
 
-        // Crea la burbuja de sonido en la posición exacta del impacto
-        Collider2D[] enemiesInRange = Physics2D.OverlapCircleAll(transform.position, Constantes.SONIDORAD/2, LayerMask.GetMask(Constantes.ENEMYLAYER));
-
-        foreach (Collider2D enemy in enemiesInRange)
-        {
-            // TODO: cambiar estado del enemigo que lo ha oido a SOSPECHA
-        }
+        IaPatrol.AlertarPorRuido(origenSonido, radioSonido);
 
         Destroy(gameObject);
     }

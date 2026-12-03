@@ -14,7 +14,7 @@ public static class Constantes
     public const string PAREDLAYER = "Pared";
     public const string ITEMLAYER = "Item";
     public const string INTERACTIVOLAYER = "Interactivo";
-    public const string SONIDOLAYER = "Sonido";
+    public const string SONIDOLAYER = "Sonidos";
     public const string MESALAYER = "Mesa";
 
 
@@ -57,7 +57,7 @@ public static class Constantes
 
 
     // Constantes de ObjetoSonido
-    public const float SONIDORAD = 6f;
+    public const float SONIDORAD = 6f; // Diámetro del círculo de ruido.
 
 
 
