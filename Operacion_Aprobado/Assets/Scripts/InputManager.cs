@@ -107,7 +107,7 @@ public class InputManager : MonoBehaviour
         PausaPulsadaEsteFrame = accionPausa.WasPressedThisFrame();
 
         // ESC reserva este frame para pausar o reanudar.
-        if (PausaPulsadaEsteFrame && !PuntoGuardado.IsPuntoGuardadoOpen)
+        if (PausaPulsadaEsteFrame && !GuardadoMenu.IsPuntoGuardadoOpen)
         {
             PauseMenu pauseMenuScript =
                 FindAnyObjectByType<PauseMenu>();
