@@ -36,10 +36,30 @@ interfaz deben estar fuera de MainGameRoot.
 El inventario se consulta desde la pausa. Seleccionar un objeto muestra su
 descripción y las acciones disponibles. Agacharse mientras se corre y hay
 movimiento inicia un deslizamiento; debajo de una mesa el jugador puede
-esconderse. Las paredes y las mesas bloquean la visión de los enemigos.
+esconderse. Las paredes bloquean la visión de los enemigos. El enemigo puede
+ver al jugador al otro lado de una mesa; solo queda oculto cuando se esconde
+debajo de ella.
 
 La pausa, los puzzles y el menú de guardado bloquean el movimiento del mundo y
 el daño. El tiempo global continúa avanzando; cada mecánica respeta ese bloqueo.
+
+## Ruido y enemigos
+
+El círculo alrededor del jugador indica el alcance del ruido al correr. Se
+emite ruido mientras está en modo carrera y se mueve; caminar, agacharse o
+permanecer quieto no emite esos pasos. Los enemigos dentro del círculo se
+alertan aunque estén mirando en otra dirección. El alcance se obtiene del
+CircleCollider2D de la burbuja, con su escala real (radio actual: 3 unidades).
+
+Los objetos lanzados alertan una sola vez al impactar o agotarse su tiempo de
+vida. Su círculo visible define el alcance del ruido. El enemigo se dirige
+hacia el origen oído a velocidad de persecución y muestra sus líneas de visión
+en rojo. La visión del jugador tiene prioridad sobre el ruido; al terminar de
+acudir al último punto oído, recupera el waypoint más cercano. El ruido se
+comprueba por proximidad, sin exigir línea de visión.
+
+La pausa, los puzzles y el menú de guardado suspenden tanto la emisión de ruido
+como el movimiento del enemigo.
 
 ## Vidas, guardado y carga
 
@@ -48,7 +68,8 @@ puede quitar otra vida al terminar la invulnerabilidad. Al perder las tres,
 se reinicia la misma escena desde su posición e inventario iniciales.
 
 Los puntos de guardado permiten crear hasta **cinco partidas** o sobrescribir
-una existente. Se puede cargar desde el menú inicial o desde la pausa. La carga
+una existente. Los puntos de cada escena comparten una única interfaz de
+guardado, que se cierra con ESC. Se puede cargar desde el menú inicial o desde la pausa. La carga
 recarga la escena del guardado y restaura posición, vidas, postura, inventario
 y los recogibles registrados. Un fallo de escritura mantiene el guardado
 anterior y permite volver a intentarlo.
@@ -68,7 +89,9 @@ Esta lista debe comprobarse en Play y después en un ejecutable de Windows:
 - [ ] Preparar, cancelar y confirmar lanzamientos respeta la UI y consume un único objeto.
 - [ ] Pausar durante movimiento, deslizamiento, persecución y contacto con un enemigo detiene el mundo y el daño; al reanudar se conserva la invulnerabilidad restante.
 - [ ] Abrir, resolver y cancelar puzzles conserva posición, inventario y vidas; salir al menú o cargar desde un puzzle permite moverse en la siguiente partida.
-- [ ] El enemigo patrulla, espera, persigue al jugador y recupera el waypoint más cercano al perderlo; las paredes y mesas bloquean la visión.
+- [ ] El enemigo patrulla, espera, persigue al jugador y recupera el waypoint más cercano al perderlo; las paredes bloquean la visión. Puede ver al jugador al otro lado de una mesa, pero no cuando se esconde debajo.
+- [ ] Correr dentro del alcance del círculo alerta a un enemigo que mira en otra dirección, incluso si ya estaba dentro al empezar a correr; fuera del círculo, quieto, caminando y agachado no se emiten esos pasos.
+- [ ] El impacto de un objeto atrae hacia ese punto solo a los enemigos en alcance; la visión tiene prioridad y la pausa, los puzzles y el guardado suspenden la respuesta al ruido.
 - [ ] Guardar, recoger otro objeto y cargar en la misma escena restaura suelo e inventario según el guardado; morir y volver a guardar no arrastra recogibles del intento anterior.
 - [ ] El límite de cinco guardados, una sobrescritura, un JSON corrupto y un fallo de escritura se gestionan sin perder guardados válidos.
 - [ ] Draco comienza desordenado, pausa su animación y se cierra una sola vez, incluso si se pausa durante la espera final.
