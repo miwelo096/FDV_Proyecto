@@ -6,6 +6,7 @@ public class PlayerNoiseMaker : MonoBehaviour
 
     [SerializeField]
     private GameObject burbujaSonido;
+    private CircleCollider2D circuloSonido;
 
 
     void Start()
@@ -21,7 +22,12 @@ public class PlayerNoiseMaker : MonoBehaviour
             Debug.LogError($"No se ha asignado GameObject a burbujaSonido ({name})");
         }
 
-        if (playerScript == null || playerScript.playerRB == null || burbujaSonido == null)
+        if (burbujaSonido != null) circuloSonido = burbujaSonido.GetComponent<CircleCollider2D>();
+        if (circuloSonido == null)
+            Debug.LogError("PlayerNoiseMaker: la burbuja necesita un CircleCollider2D.", this);
+
+        if (playerScript == null || playerScript.playerRB == null || burbujaSonido == null ||
+            circuloSonido == null)
         {
             enabled = false;
             return;
@@ -31,16 +37,7 @@ public class PlayerNoiseMaker : MonoBehaviour
 
     void Update()
     {
-        if (playerScript != null && playerScript.playerRB != null && burbujaSonido != null)
-        {
-            bool corriendo = !GameManager.JuegoBloqueado &&
-                        playerScript.EstadoPlayer == Player.Estados.Corriendo &&
-                        playerScript.playerRB.linearVelocity.sqrMagnitude > 0.01f;
-
-            burbujaSonido.SetActive(corriendo);
-        }
-
-
+        if (burbujaSonido != null) burbujaSonido.SetActive(HaceRuido());
     }
 
     private void OnDisable()
@@ -51,18 +48,19 @@ public class PlayerNoiseMaker : MonoBehaviour
         }
     }
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    private bool HaceRuido()
     {
-        if (collision.CompareTag(Constantes.ENEMYTAG))
-        {
-            // TODO: cambiar estado del enemigo que lo ha oido a SOSPECHA
-        }
+        return isActiveAndEnabled && !GameManager.JuegoBloqueado && playerScript != null &&
+            playerScript.playerRB != null && playerScript.EstadoPlayer == Player.Estados.Corriendo &&
+            playerScript.playerRB.linearVelocity.sqrMagnitude > 0.01f;
     }
 
-    private void OnTriggerExit2D(Collider2D collision)
+    private void FixedUpdate()
     {
-        if (collision.CompareTag(Constantes.ENEMYTAG))
-        {
-        }
+        if (!HaceRuido() || circuloSonido == null || !circuloSonido.enabled) return;
+
+        burbujaSonido.SetActive(true);
+        Bounds alcance = circuloSonido.bounds;
+        IaPatrol.AlertarPorRuido(alcance.center, Mathf.Max(alcance.extents.x, alcance.extents.y));
     }
 }

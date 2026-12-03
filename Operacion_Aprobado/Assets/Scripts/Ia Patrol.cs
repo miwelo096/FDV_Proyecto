@@ -17,6 +17,8 @@ public class IaPatrol : MonoBehaviour
     private Rigidbody2D rb;
     private NavMeshAgent agent;
     private bool veiaAlJugador;
+    private Vector2 ultimaPosicionOida;
+    public bool AlertadoPorSonido { get; private set; }
 
     private void Awake()
     {
@@ -49,6 +51,8 @@ public class IaPatrol : MonoBehaviour
 
     private void OnDisable()
     {
+        AlertadoPorSonido = false;
+        veiaAlJugador = false;
         if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
         {
             agent.ResetPath();
@@ -75,6 +79,7 @@ public class IaPatrol : MonoBehaviour
 
         if (campodeVision.Viendo && campodeVision.Objetivo != null)
         {
+            AlertadoPorSonido = false;
             veiaAlJugador = true;
             isWaiting = false;
             tiempoEsperaRestante = 0f;
@@ -85,6 +90,13 @@ public class IaPatrol : MonoBehaviour
             if (!agent.isStopped && !agent.SetDestination(objetivo))
                 agent.isStopped = true;
             RotarHacia(objetivo);
+            return;
+        }
+
+        if (AlertadoPorSonido)
+        {
+            veiaAlJugador = false;
+            AcudirAlRuido();
             return;
         }
 
@@ -181,6 +193,59 @@ public class IaPatrol : MonoBehaviour
         agent.stoppingDistance = 0f;
         agent.isStopped = false;
         agent.SetDestination(waypoints[waypointactual].position);
+    }
+
+    public static void AlertarPorRuido(Vector2 origen, float radio)
+    {
+        if (GameManager.JuegoBloqueado || radio <= 0f || float.IsNaN(radio) ||
+            float.IsInfinity(radio)) return;
+
+        Collider2D[] cercanos = Physics2D.OverlapCircleAll(
+            origen, radio, LayerMask.GetMask(Constantes.ENEMYLAYER));
+        foreach (Collider2D cercano in cercanos)
+        {
+            IaPatrol enemigo = cercano.GetComponentInParent<IaPatrol>();
+            if (enemigo != null) enemigo.OirRuido(origen);
+        }
+    }
+
+    private void OirRuido(Vector2 origen)
+    {
+        if (!isActiveAndEnabled || GameManager.JuegoBloqueado || agent == null ||
+            !agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
+
+        ultimaPosicionOida = origen;
+        AlertadoPorSonido = true;
+        isWaiting = false;
+        tiempoEsperaRestante = 0f;
+    }
+
+    private void AcudirAlRuido()
+    {
+        float margen = Mathf.Max(0.01f, distanciaLlegada);
+        agent.speed = Mathf.Max(0f, velocidadPersecucion);
+        agent.stoppingDistance = margen;
+        agent.isStopped = false;
+
+        bool destinoValido = agent.SetDestination(ultimaPosicionOida);
+        bool haLlegado = Vector2.Distance(rb.position, ultimaPosicionOida) <= margen + 0.01f;
+        bool rutaTerminada = !agent.pathPending &&
+            (agent.pathStatus == NavMeshPathStatus.PathInvalid ||
+             (agent.pathStatus == NavMeshPathStatus.PathPartial && agent.remainingDistance <= margen + 0.01f));
+
+        if (!destinoValido || haLlegado || rutaTerminada)
+        {
+            AlertadoPorSonido = false;
+            agent.isStopped = true;
+            agent.ResetPath();
+            RetomarEnWaypointMasCercano();
+            return;
+        }
+
+        if (agent.velocity.sqrMagnitude > 0.01f)
+            RotarHacia((Vector2)rb.position + (Vector2)agent.velocity);
+        else
+            RotarHacia(ultimaPosicionOida);
     }
 
     private void RotarHacia(Vector2 destino)

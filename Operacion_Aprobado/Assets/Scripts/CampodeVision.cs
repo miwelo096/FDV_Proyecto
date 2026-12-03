@@ -11,7 +11,8 @@ public class CampodeVision : MonoBehaviour
     public Transform Objetivo { get; private set; }
 
     private Transform objetivo;
-    private bool viendoAntes = false;
+    private bool alertadoAntes = false;
+    private IaPatrol patrulla;
 
     private LineRenderer lineaDerecha;
     private LineRenderer lineaIzquierda;
@@ -22,6 +23,7 @@ public class CampodeVision : MonoBehaviour
 
     void Start()
     {
+        patrulla = GetComponent<IaPatrol>();
         GameObject p = GameObject.FindGameObjectWithTag(Constantes.PLAYERTAG);
         if (p != null)
         {
@@ -136,11 +138,12 @@ public class CampodeVision : MonoBehaviour
 
 
         // actualizar el feedback cuando cambia la dirección
-        if (Viendo != viendoAntes)
+        bool alertado = Viendo || (patrulla != null && patrulla.AlertadoPorSonido);
+        if (alertado != alertadoAntes)
         {
-            viendoAntes = Viendo;
+            alertadoAntes = alertado;
 
-            Color colorVision = Viendo ? Color.red : Color.yellow;
+            Color colorVision = alertado ? Color.red : Color.yellow;
 
             lineaDerecha.startColor = colorVision;
             lineaDerecha.endColor = colorVision;
