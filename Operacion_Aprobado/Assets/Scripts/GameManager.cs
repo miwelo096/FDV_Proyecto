@@ -15,7 +15,7 @@ public class GameManager : MonoBehaviour
         {
             return PauseMenu.IsPaused ||
                     InPuzzle ||
-                    PuntoGuardado.IsPuntoGuardadoOpen;
+                    GuardadoMenu.IsPuntoGuardadoOpen;
         }
     }
 

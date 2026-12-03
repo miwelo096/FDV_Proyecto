@@ -1,141 +1,27 @@
 using UnityEngine;
-using UnityEngine.UI;
-
-
 
 public class PuntoGuardado : MonoBehaviour, IInteractuable
 {
     [Header("Interacción Visual")]
-    [SerializeField]
-    private GameObject _canvasInteraccion;
+    [SerializeField] private GameObject _canvasInteraccion;
+    [SerializeField] private GuardadoMenu guardadoMenu;
 
-    [Header("UI de Guardado")]
-    [SerializeField] private GameObject PanelGuardado;    // Panel principal del menú de guardado
-    [SerializeField] private Transform ListaDeGuardados;    // Contenedor donde se instancian los botones de guardados existentes
-    [SerializeField] private GameObject ButtonPrefab; // Prefab de botón para cada guardado
-    [SerializeField] private Button newSaveButton;    // Botón "Nuevo guardado"
-
-    public static bool IsPuntoGuardadoOpen { get; private set; }
-    private bool menuAbiertoPorEstePunto;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ReiniciarEstado()
+    private void Awake()
     {
-        IsPuntoGuardadoOpen = false;
-    }
-
-    private void Start()
-    {
-        GameAsserts.IsValidReference(PanelGuardado, $"PanelGuardado ({name})");
-        GameAsserts.IsValidReference(ListaDeGuardados, $"ListaDeGuardados ({name})");
-        GameAsserts.IsValidReference(ButtonPrefab, $"ButtonPrefab ({name})");
-        GameAsserts.IsValidReference(newSaveButton, $"newSaveButton ({name})");
-
-        if (PanelGuardado != null) PanelGuardado.SetActive(false);
-    }
-
-    public GameObject canvasInteraccion
-    {
-        get { return _canvasInteraccion; }
+        if (_canvasInteraccion != null) _canvasInteraccion.SetActive(false);
+        if (guardadoMenu == null)
+        {
+            Debug.LogError("PuntoGuardado: falta asignar el menú de guardado de la escena.", this);
+            enabled = false;
+        }
     }
 
     public void Interactuar()
     {
-        if (!IsPuntoGuardadoOpen)
-        {
-            OpenSaveMenu();
-        }
-    }
-
-
-    void OnEnable()
-    {
-        InputManager.OnClosePressed += CloseSaveMenu;
-    }
-
-    void OnDisable()
-    {
-        InputManager.OnClosePressed -= CloseSaveMenu;
-        CloseSaveMenu();
-    }
-
-    private void OpenSaveMenu()
-    {
-        if (!isActiveAndEnabled || GameManager.JuegoBloqueado) return;
-
-        if (PanelGuardado == null || ListaDeGuardados == null || ButtonPrefab == null ||
-            SaveManager.Instance == null)
-        {
-            Debug.LogError("PuntoGuardado: faltan referencias de UI o un SaveManager activo.", this);
-            return;
-        }
-
-        menuAbiertoPorEstePunto = true;
-        IsPuntoGuardadoOpen = true;
-        PanelGuardado.SetActive(true);
-
+        if (!isActiveAndEnabled || GameManager.JuegoBloqueado || guardadoMenu == null) return;
+        guardadoMenu.AlternarInterfazGuardado();
         if (_canvasInteraccion != null) _canvasInteraccion.SetActive(false);
-        GameManager.AplicarEstadoGlobal();
-        RefreshSaveList();
     }
 
-    private void CloseSaveMenu()
-    {
-        if (!menuAbiertoPorEstePunto) return;
-
-        menuAbiertoPorEstePunto = false;
-        if (PanelGuardado != null) PanelGuardado.SetActive(false);
-        IsPuntoGuardadoOpen = false;
-        if (_canvasInteraccion != null) _canvasInteraccion.SetActive(false);
-        GameManager.AplicarEstadoGlobal();
-    }
-
-    // Rellena la lista de guardados existentes para poder sobrescribir
-    private void RefreshSaveList()
-    {
-        if (SaveManager.Instance == null || ListaDeGuardados == null || ButtonPrefab == null)
-        {
-            Debug.LogError("PuntoGuardado: no se puede mostrar la lista de guardados.", this);
-            CloseSaveMenu();
-            return;
-        }
-        if (newSaveButton != null)
-            newSaveButton.interactable = SaveManager.Instance.allSaves.Count < SaveManager.Instance.maxSaves;
-        ListaGuardadosUI.Rellenar(ListaDeGuardados, ButtonPrefab,
-            SaveManager.Instance.allSaves, OnClickOverwrite);
-    }
-
-    // Métodos de los botones
-
-    public void OnClickNewSave()
-    {
-        if (!menuAbiertoPorEstePunto || SaveManager.Instance == null) return;
-
-        // Genera un nombre automático o pídelo por InputField
-        string newName = "Guardado " + (SaveManager.Instance.allSaves.Count + 1);
-        ClaseSave created = SaveManager.Instance.NuevoSave(newName);
-
-        if (created != null)
-        {
-            CloseSaveMenu();
-        }
-    }
-
-    public void OnClickOverwrite(ClaseSave oldSave)
-    {
-        if (!menuAbiertoPorEstePunto || SaveManager.Instance == null || oldSave == null) return;
-
-        if (SaveManager.Instance.SobreescribirSave(oldSave)) CloseSaveMenu();
-    }
-
-    public void OnClickCloseMenu()
-    {
-        CloseSaveMenu();
-    }
-    public void OnClickDeleteAllSaves()
-    {
-        if (!menuAbiertoPorEstePunto || SaveManager.Instance == null) return;
-        SaveManager.Instance.DeleteAllSaves();
-        RefreshSaveList();
-    }
+    public GameObject canvasInteraccion => _canvasInteraccion;
 }
