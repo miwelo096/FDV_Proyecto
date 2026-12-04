@@ -40,11 +40,10 @@ public class ObjetoCuaderno : Objeto
         switch (opcion)
         {
             case "Leer":
-                for (int i = 0; i<textos.Count; i++)
+                MenuLibro menuLibro = FindAnyObjectByType<MenuLibro>();
+                if (menuLibro != null)
                 {
-                    ObtenerTexto(i);
-                    // TODO: Hacer que se escriban en pantalla y
-                    // que se pueda pasar de página pulsando algun boton o una tecla o algo
+                    menuLibro.AbrirLibro(this);
                 }
                 break;
             default:
@@ -67,5 +66,13 @@ public class ObjetoCuaderno : Objeto
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// get: Obtiene el número de páginas totales.
+    /// </summary>
+    public int PaginasTotales
+    {
+        get { return textos.Count; }
     }
 }

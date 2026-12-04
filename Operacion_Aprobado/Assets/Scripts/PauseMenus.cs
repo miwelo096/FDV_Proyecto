@@ -171,16 +171,21 @@ public class PauseMenu : MonoBehaviour
 
     private void BloquearUI()
     {
+        MenuLibro menuLibro = MenuLibro.Instance;
+
         foreach (Selectable control in FindObjectsByType<Selectable>(
             FindObjectsInactive.Include))
         {
             if (control.transform.IsChildOf(pausePanel.transform))
                 continue;
+            
+            if (menuLibro != null && menuLibro.PerteneceAlLibro(control.transform))
+                continue;
 
             if (!controlesAntesDePausa.ContainsKey(control))
             {
                 controlesAntesDePausa.Add(
-                    control, control.interactable);
+                                control, control.interactable);
             }
 
             control.interactable = false;
@@ -190,6 +195,9 @@ public class PauseMenu : MonoBehaviour
             FindObjectsInactive.Include))
         {
             if (scroll.transform.IsChildOf(pausePanel.transform))
+                continue;
+
+            if (menuLibro != null && menuLibro.PerteneceAlLibro(scroll.transform))
                 continue;
 
             if (!scrollAntesDePausa.ContainsKey(scroll))
