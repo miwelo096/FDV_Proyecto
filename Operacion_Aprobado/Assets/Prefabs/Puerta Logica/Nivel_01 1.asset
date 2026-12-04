@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1f6bc97740ca7044812d42ed38fd199, type: 3}
+  m_Name: Nivel_01 1
+  m_EditorClassIdentifier: Assembly-CSharp::DatosNivelLogico
+  nodos:
+  - posicionRejilla: {x: 0, y: 2}
+    tipoNodo: 0
+    estadoInicial: 1
+    estaBloqueado: 1
+    coordenadasEntrada: []
+  - posicionRejilla: {x: 0, y: 0}
+    tipoNodo: 1
+    estadoInicial: 0
+    estaBloqueado: 0
+    coordenadasEntrada: []
+  - posicionRejilla: {x: 2, y: 1}
+    tipoNodo: 2
+    estadoInicial: 0
+    estaBloqueado: 0
+    coordenadasEntrada:
+    - {x: 0, y: 2}
+    - {x: 0, y: 0}
+  - posicionRejilla: {x: 4, y: 1}
+    tipoNodo: 8
+    estadoInicial: 0
+    estaBloqueado: 0
+    coordenadasEntrada:
+    - {x: 2, y: 1}
+  chipsDisponibles: 03000000i
