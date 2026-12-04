@@ -2,7 +2,7 @@
 
 Prototipo de sigilo en Unity **6000.6.0f1**, con el nuevo Input System.
 
-[Demo publicada en UnityPlay]( [https://play.unity.com/en/games/9a0944f5-1acb-4ee7-846d-b51273f6dfe6/operacion-aprobado-iteracion-3] )
+[Demo publicada en Unity Play](https://play.unity.com/en/games/9a0944f5-1acb-4ee7-846d-b51273f6dfe6/operacion-aprobado-iteracion-3)
 
 ## Abrir el proyecto
 
