@@ -44,7 +44,6 @@ public class GestorPuzleRejilla : MonoBehaviour
                     TipoNodo tipoAnterior = nodoSeleccionado.Configuracion.tipoNodo;
                     if (tipoAnterior != tipoElegido)
                     {
-                        // 把选中的新芯片从可用列表移除，并把换下来的旧芯片放回列表
                         nivelActual.chipsDisponibles.Remove(tipoElegido);
                         nivelActual.chipsDisponibles.Add(tipoAnterior);
                         nodoSeleccionado.CambiarTipoPuerta(tipoElegido);
