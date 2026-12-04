@@ -1,7 +1,6 @@
-using UnityEngine;
-using TMPro;
-
 using System.Collections;
+using TMPro;
+using UnityEngine;
 
 public class EduroamLogin : MonoBehaviour
 {
@@ -9,10 +8,9 @@ public class EduroamLogin : MonoBehaviour
     public TMP_InputField campoUsuario;
     public TMP_InputField campoContrasena;
     public TextMeshProUGUI textoError; // Un texto para mostrar si fallan los datos
+
     private bool comprobando;
     private bool saliendo;
-
-
 
     void Start()
     {
@@ -36,6 +34,7 @@ public class EduroamLogin : MonoBehaviour
     {
         if (!isActiveAndEnabled || comprobando || saliendo || PauseMenu.IsPaused ||
             InputManager.PausaPulsadaEsteFrame) return;
+
         comprobando = true;
         StartCoroutine(ComprobarConexion());
     }
@@ -43,16 +42,21 @@ public class EduroamLogin : MonoBehaviour
     // Función que se ejecutará al pulsar el botón "Conectar"
     IEnumerator ComprobarConexion()
     {
-        string usuarioInput = campoUsuario.text;
+        string usuarioInput = campoUsuario.text.Trim();
         string contrasenaInput = campoContrasena.text;
 
         if (usuarioInput == Constantes.USUARIOCORRECTO &&
             contrasenaInput == Constantes.CONTRASEÑACORRECTA)
         {
+            GameManager.eduroamConectado = true;
+            Debug.Log($"[Eduroam] eduroamConectado = {GameManager.eduroamConectado}");
+            GameManager.PuzzleCompletado(gameObject.scene, 1.5f);
 
-            GameManager.PuzzleCompletado(gameObject.scene);
-            textoError.text = "Datos correctos.";
-            textoError.color = Color.green;
+            if (textoError != null)
+            {
+                textoError.text = "Datos correctos.";
+                textoError.color = Color.green;
+            }
 
             float espera = 1.5f;
             while (espera > 0f)
@@ -66,11 +70,11 @@ public class EduroamLogin : MonoBehaviour
                 !PauseMenu.IsPaused &&
                 !InputManager.PausaPulsadaEsteFrame);
 
-
             PulsarCancelar();
         }
         else
         {
+            GameManager.eduroamConectado = false;
 
             if (textoError != null)
             {
@@ -82,7 +86,6 @@ public class EduroamLogin : MonoBehaviour
             comprobando = false;
         }
     }
-
 
     // Función que se ejecutará al pulsar el botón "Cancelar"
     public void PulsarCancelar()

@@ -77,11 +77,11 @@ public class conectarVPN : MonoBehaviour
         panelSorpresa.SetActive(false);
         panelApps.SetActive(true);
     }
-
     public void PulsarConnect()
     {
         if (!isActiveAndEnabled || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         vpnActivada = !vpnActivada; // Cambia de true a false o viceversa
+        GameManager.vpnConectado = vpnActivada;
 
         if (vpnActivada)
         {

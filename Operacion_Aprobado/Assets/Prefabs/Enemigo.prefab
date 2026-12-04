@@ -187,8 +187,6 @@ MonoBehaviour:
   obstaculos:
     serializedVersion: 2
     m_Bits: 128
-  Viendo: 0
-  Objetivo: {fileID: 0}
 --- !u!114 &-506782703263992604
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -202,8 +200,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IaPatrol
   waypoints: []
-  speed: 1.25
+  speed: 5
   waitTime: 1.5
+  distanciaLlegada: 0.2
   velocidadPersecucion: 3.5
   distanciaMinimaPersecucion: 0
 --- !u!195 &8528658440654133834

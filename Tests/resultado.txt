@@ -1,0 +1,29 @@
+﻿PASS UT-01 referencia nula
+PASS UT-02 positivo
+PASS UT-02 cero
+PASS UT-02 negativo
+PASS UT-03 interior
+PASS UT-03 limite inferior
+PASS UT-03 limite superior
+PASS UT-03 por debajo
+PASS UT-03 por encima
+PASS UT-04 array con elementos
+PASS UT-04 array vacio
+PASS UT-04 array nulo
+PASS UT-05 estado correcto Agachado
+PASS UT-05 estado incorrecto Agachado
+PASS UT-06 estado permitido Agachado
+PASS UT-06 estado prohibido Agachado
+PASS UT-05 estado correcto Andando
+PASS UT-05 estado incorrecto Andando
+PASS UT-06 estado permitido Andando
+PASS UT-06 estado prohibido Andando
+PASS UT-05 estado correcto Corriendo
+PASS UT-05 estado incorrecto Corriendo
+PASS UT-06 estado permitido Corriendo
+PASS UT-06 estado prohibido Corriendo
+PASS UT-05 estado correcto Escondido
+PASS UT-05 estado incorrecto Escondido
+PASS UT-06 estado permitido Escondido
+PASS UT-06 estado prohibido Escondido
+Resultado: 28/28 aprobadas; 0 fallidas.

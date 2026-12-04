@@ -8,6 +8,8 @@ public class GameManager : MonoBehaviour
     public static bool InPuzzle = false;
     private static bool cerrandoPuzzle;
     public GameObject mainScene;
+    public static bool vpnConectado = false;
+    public static bool eduroamConectado = false;
 
     public static bool JuegoBloqueado
     {
@@ -28,6 +30,8 @@ public class GameManager : MonoBehaviour
     {
         InPuzzle = false;
         cerrandoPuzzle = false;
+        vpnConectado = false;
+        eduroamConectado = false;
     }
 
     private void Awake()
@@ -264,8 +268,8 @@ public class GameManager : MonoBehaviour
                         gm.temporizadorCierre = 0f;
                     }
 
-                    if (gm != null && gm.mainScene != null)
-                        AplicarEstadoGlobal();
+                    if (gm != null && gm.mainScene != null){AplicarEstadoGlobal();}Debug.Log($"[SalirPuzzle] eduroamConectado = {eduroamConectado}");
+                        
                 };
                 return;
             }
