@@ -79,6 +79,29 @@ almacena el progreso de puertas o puzzles. LevelScene permite abrir Eduroam
 mediante el móvil; las hojas de otros puzzles se prueban en las escenas de
 pruebas.
 
+## Pruebas unitarias
+
+Desde la raíz del repositorio, en Windows:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File Tests/Run-Tests.ps1
+```
+
+El proyecto debe haberse importado con Unity 6000.6.0f1 para disponer de sus
+referencias de compilación. Si Unity está en otra ubicación, pasa `-UnityEditor`
+con la ruta de su carpeta `Editor`.
+
+El script recompila los scripts actuales y ejecuta 28 casos de GameAsserts con
+Roslyn y Mono incluidos en Unity, sin abrir el Editor, usar Play ni generar una
+build del juego. Comprueba referencias nulas, valores positivos, límites
+inclusivos, arrays y estados del jugador. Los fallos de aserción esperados se
+consideran resultados correctos; cualquier otro fallo devuelve un código de error.
+
+El resultado esperado es `28/28 aprobadas; 0 fallidas`. Cada ejecución deja su
+registro en `Tests/Results/results.txt`. El resumen de la ejecución registrada
+está en [Tests/RESULTADOS.md](Tests/RESULTADOS.md). Estas pruebas cubren las
+utilidades de validación, no el comportamiento completo de las escenas.
+
 ## Regresión manual pendiente
 
 Esta lista debe comprobarse en Play y después en un ejecutable de Windows:
