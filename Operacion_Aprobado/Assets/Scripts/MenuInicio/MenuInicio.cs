@@ -56,7 +56,7 @@ public class MenuInicio : MonoBehaviour
         if (SaveManager.Instance != null) SaveManager.Instance.CancelarCargaPendiente();
 
         SaveManager.objetosRecogidos.Clear();
-        SceneManager.LoadScene(Constantes.ESCENAPRINCIPAL); // Cargamos la escena del juego
+        SceneManager.LoadScene(Constantes.ESCENAPARADA);
     }
 
     public void OnClickLoadGame()

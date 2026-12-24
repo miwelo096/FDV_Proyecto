@@ -9,6 +9,7 @@ public class InterfazObjeto : MonoBehaviour
     public Button boton;
     public Image imagenObjeto;
     public Outline bordeSeleccion;
+    public TMPro.TMP_Text nombreObjeto;
     private UnityAction alPulsar;
 
 
@@ -35,6 +36,7 @@ public class InterfazObjeto : MonoBehaviour
         }
 
         imagenObjeto.sprite = objeto.spriteInventario;
+        if (nombreObjeto != null) nombreObjeto.text = objeto.id;
         transform.localScale = Vector3.one;
         if (alPulsar != null) boton.onClick.RemoveListener(alPulsar);
         alPulsar = () => action.Invoke(objeto);

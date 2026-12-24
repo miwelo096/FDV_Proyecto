@@ -11,6 +11,31 @@ public class InterfazLibro : MonoBehaviour
     [SerializeField] private TextMeshProUGUI numeroPaginaIzq;
     [SerializeField] private TextMeshProUGUI numeroPaginaDer;
 
+    [SerializeField] private RectTransform paginasYControles;
+
+    private void OnEnable()
+    {
+        AjustarCuaderno();
+    }
+
+    private void OnRectTransformDimensionsChange()
+    {
+        if (isActiveAndEnabled) AjustarCuaderno();
+    }
+
+    private void AjustarCuaderno()
+    {
+        if (paginasYControles == null) return;
+
+        // El fondo ocupa todo el Canvas. Las hojas conservan sus proporciones
+        // en pantallas anchas y aprovechan el ancho disponible en las estrechas.
+        Rect area = ((RectTransform)transform).rect;
+        float ancho = Mathf.Min(area.width * 0.94f, area.height * 1.2f);
+        float alto = Mathf.Min(area.height * 0.96f, ancho * 1.36f);
+        paginasYControles.sizeDelta = new Vector2(ancho, alto);
+    }
+
+
     private int paginaActual;
     private ObjetoCuaderno cuadernoActual;
 

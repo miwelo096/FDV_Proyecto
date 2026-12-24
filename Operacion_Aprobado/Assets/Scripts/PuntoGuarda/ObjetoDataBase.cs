@@ -59,6 +59,8 @@ public class ObjetoDataBase : MonoBehaviour
     public Objeto GetById(string id)
     {
         if (cache == null || string.IsNullOrWhiteSpace(id)) return null;
+        // Compatibilidad con partidas anteriores al cambio de nombre del móvil.
+        if (id == "Móvil del jugador") id = "Móvil de Alumno";
         return cache.TryGetValue(id, out Objeto obj) ? obj : null;
     }
 }

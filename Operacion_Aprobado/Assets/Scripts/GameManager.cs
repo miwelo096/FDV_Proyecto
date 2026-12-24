@@ -5,6 +5,7 @@ using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
+    public static bool sorpresaAbierta;
     public static bool InPuzzle = false;
     private static bool cerrandoPuzzle;
     public GameObject mainScene;
@@ -15,7 +16,8 @@ public class GameManager : MonoBehaviour
     {
         get
         {
-            return PauseMenu.IsPaused ||
+            return ParadaAutobus.EnDialogo ||
+                    PauseMenu.IsPaused ||
                     InPuzzle ||
                     GuardadoMenu.IsPuntoGuardadoOpen ||
                     MenuLibro.IsLibroOpen;
@@ -30,6 +32,7 @@ public class GameManager : MonoBehaviour
     {
         InPuzzle = false;
         cerrandoPuzzle = false;
+        sorpresaAbierta = false;
         vpnConectado = false;
         eduroamConectado = false;
     }

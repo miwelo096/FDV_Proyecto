@@ -15,6 +15,10 @@ public class ClaseSave
     public Vector3 playerPosicion;
     public int playerVidas;
     public int playerEstado;
+    public bool sorpresaAbierta;
+    public bool consultaIniciada;
+    public bool eduroamConectado;
+    public bool vpnConectado;
 
 
     // Inventario

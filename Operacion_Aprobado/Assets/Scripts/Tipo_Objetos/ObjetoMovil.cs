@@ -4,6 +4,14 @@ using System.Collections.Generic;
 [CreateAssetMenu(fileName = "Movil", menuName = "Scriptable Objects/Movil")]
 public class ObjetoMovil : Objeto
 {
+    public bool PuedeUsarse(Inventario inventario)
+    {
+        if (GameManager.InPuzzle) return false;
+        if (!GameManager.eduroamConectado) return true;
+        return !GameManager.vpnConectado && inventario != null &&
+            inventario.gameObject.scene.name == Constantes.ESCENAPARADA;
+    }
+
     void OnEnable()
     {
         if (opcionesDisponibles == null)
@@ -37,7 +45,10 @@ public class ObjetoMovil : Objeto
         switch (opcion)
         {
             case "Usar":
-                GameManager.EntrarPuzzle(Constantes.ESCENAEDUROAM);
+                if (!PuedeUsarse(inventario)) return;
+                var parada = Object.FindAnyObjectByType<ParadaAutobus>();
+                if (parada != null) parada.UsarMovil();
+                else if (!GameManager.eduroamConectado) GameManager.EntrarPuzzle(Constantes.ESCENAEDUROAM);
                 break;
             default:
                 // base.EjecutarAccionObjeto(opcion, inventario);

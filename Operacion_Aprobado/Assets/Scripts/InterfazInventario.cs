@@ -139,6 +139,9 @@ public class InterfazInventario : MonoBehaviour
         {
             foreach (string opcion in objeto.opcionesDisponibles)
             {
+                if (objeto is ObjetoMovil movil && opcion == "Usar" && !movil.PuedeUsarse(inventario))
+                    continue;
+
                 CrearBotonOpcion(opcion, () =>
                 {
                     EjecutarAccionObjeto(objeto, opcion);

@@ -16,8 +16,10 @@ MonoBehaviour:
   descripcion: Cuaderno donde el jugador apunta sus cosas
   prefabSuelo: {fileID: 5299083941008226731, guid: 768c56e94553342a3b5a36a42fe0adc8, type: 3}
   spriteInventario: {fileID: 7482667652216324306, guid: df547b387abac9946b1c58708f468b69, type: 3}
+  opcionesDisponibles:
+  - Leer
   textos:
   - "Hola, esta es la primera p\xE1gina del cuaderno del jugador."
-  - "Esta ser\xEDa la segunda p\xE1gina del cuaderno del jugador."
-  - "El usuario para eduroam es: XXX.X@alumnos.upm.es y la contrase\xF1a es: YYYYYYYY"
-  - "Esta ser\xEDa la \xFAltima hoja del cuaderno del jugador. Adios."
+  - "Nombre y Apellidos: Alumno Al\xFAmnez\nContrase\xF1a: SoyLaClave"
+  - "Recuerda que el usuario tiene que ser todas en min\xFAsculas y sin tildes"
+  - "Seguidas del dominio del correo del alumno. Adi\xF3s"

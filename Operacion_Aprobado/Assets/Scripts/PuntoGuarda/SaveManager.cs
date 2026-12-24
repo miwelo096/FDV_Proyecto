@@ -135,6 +135,11 @@ public class SaveManager : MonoBehaviour
         }
 
         objetosRecogidos.Clear();
+        GameManager.sorpresaAbierta = data.sorpresaAbierta;
+        GameManager.eduroamConectado = data.eduroamConectado;
+        GameManager.vpnConectado = data.vpnConectado;
+        if (data.sceneName == Constantes.ESCENAPARADA)
+            FindAnyObjectByType<ParadaAutobus>()?.RestaurarConsulta(data);
         objetosRecogidos.AddRange(data.objetosRecogidos);
         EliminarObjetosRecogidos(data.objetosRecogidos);
         player.transform.position = data.playerPosicion;
@@ -172,8 +177,14 @@ public class SaveManager : MonoBehaviour
             sceneName = player.scene.name,
             playerPosicion = player.transform.position,
             playerEstado = (int)movimiento.EstadoPlayer,
+            sorpresaAbierta = GameManager.sorpresaAbierta,
+            eduroamConectado = GameManager.eduroamConectado,
+            vpnConectado = GameManager.vpnConectado,
             playerVidas = vidas.vidas
         };
+        if (data.sceneName == Constantes.ESCENAPARADA)
+            FindAnyObjectByType<ParadaAutobus>()?.GuardarConsulta(data);
+
         foreach (Objeto objeto in inventario.listaInventario)
         {
             if (objeto == null || string.IsNullOrWhiteSpace(objeto.id))

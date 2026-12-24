@@ -30,9 +30,9 @@ public class conectarVPN : MonoBehaviour
             enabled = false;
             return;
         }
-        vpnActivada = false;
-        panelInicio.SetActive(true);
-        panelApps.SetActive(false);
+        vpnActivada = GameManager.vpnConectado && FindAnyObjectByType<ParadaAutobus>() != null;
+        panelInicio.SetActive(!vpnActivada);
+        panelApps.SetActive(vpnActivada);
         panelVPN.SetActive(false);
         panelFin.SetActive(false);
         panelSorpresa.SetActive(false);

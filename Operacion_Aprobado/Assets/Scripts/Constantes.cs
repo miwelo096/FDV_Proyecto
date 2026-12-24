@@ -20,7 +20,9 @@ public static class Constantes
 
 
     // Escenas
-    public const string ESCENAINICIO = "InicioScene";
+    public const string ESCENAINICIO = "MenuInicialScene";
+    public const string ESCENAPARADA = "ParadaScene";
+    public const string ESCENAFINALES = "FinalesScene";
     public const string ESCENAPRINCIPAL = "LevelScene";
     public const string ESCENATEST = "testScene";
     public const string ESCENADRACO = "PuzzleDracoScene";
@@ -30,13 +32,13 @@ public static class Constantes
 
 
     // Constantes de EduroamLogin
-    public const string USUARIOCORRECTO = "XXX.X@alumnos.upm.es";
-    public const string CONTRASEÑACORRECTA = "YYYYYYYY";
+    public const string USUARIOCORRECTO = "alumno.alumnez@alumnos.upm.es";
+    public const string CONTRASEÑACORRECTA = "SoyLaClave";
 
 
 
     // Constantes de TriquiLogin
-    public const string USUARIOTRIQUI = "ZZZ.Z@triqui.fi.upm.es";
+    public const string USUARIOTRIQUI = "profesor.profesez@triqui.fi.upm.es";
     public const string CONTRASEÑATRIQUI = "C1AB3";
 
 
