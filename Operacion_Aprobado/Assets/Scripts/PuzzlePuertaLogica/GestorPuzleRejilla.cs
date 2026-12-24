@@ -33,7 +33,6 @@ public class GestorPuzleRejilla : MonoBehaviour
         Ray rayo = camaraPrincipal.ScreenPointToRay(posicionPantalla);
         RaycastHit2D[] impactos = Physics2D.GetRayIntersectionAll(rayo);
 
-        // 1. Priorizar clic en opciones emergentes
         // 1. Priorizar clic en opciones emergentes (intercambiar chip actual por el elegido)
         foreach (var hit in impactos)
         {

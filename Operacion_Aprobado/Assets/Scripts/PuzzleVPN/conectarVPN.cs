@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class conectarVPN : MonoBehaviour
@@ -15,6 +16,7 @@ public class conectarVPN : MonoBehaviour
     public GameObject botonConnect;
     public GameObject botonDisconnect;
     private bool vpnActivada; // Variable para saber si la VPN está encendida o apagada
+    private bool saliendo;    // Evita lanzar el cierre más de una vez
 
 
 
@@ -85,7 +87,6 @@ public class conectarVPN : MonoBehaviour
 
         if (vpnActivada)
         {
-            GameManager.PuzzleCompletado(gameObject.scene, 1f);
             imagenOn.SetActive(true);
             imagenOff.SetActive(false);
             botonConnect.SetActive(false);
@@ -124,7 +125,24 @@ public class conectarVPN : MonoBehaviour
 
     public void PulsarSalir()
     {
-        if (PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
+        if (saliendo || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
+        saliendo = true;
+        StartCoroutine(MostrarCompletadoYSalir());
+    }
+
+    private IEnumerator MostrarCompletadoYSalir()
+    {
+        GameManager.PuzzleCompletado(gameObject.scene, 1f);
+
+        // Espera con el mensaje visible antes de cerrar el puzzle.
+        float espera = 1f;
+        while (espera > 0f)
+        {
+            yield return null;
+            if (!PauseMenu.IsPaused && !InputManager.PausaPulsadaEsteFrame)
+                espera -= Time.deltaTime;
+        }
+
         GameManager.SalirPuzzle(gameObject.scene);
     }
 }
