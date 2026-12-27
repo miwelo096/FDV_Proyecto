@@ -7,6 +7,7 @@ public class DatosHoja : MonoBehaviour, IInteractuable
     private GameObject _canvasInteraccion;
     public string nombreEscenaMinijuego;
     [SerializeField] private ObjetoMoneda recompensa;
+    public ObjetoMoneda Recompensa => recompensa;
     public bool Resuelta { get; private set; }
 
     public static DatosHoja Buscar(string escena)

@@ -5,6 +5,10 @@ public class Puerta : MonoBehaviour, IInteractuable
     [SerializeField]
     private GameObject _canvasInteraccion;
     private enum Acceso { Llave, SalaReuniones, Logica, LogicaVestibulo }
+    [SerializeField] private RectTransform canvasConfirmacion;
+    private ConfirmacionBorrado confirmacion;
+    public static Puerta EntradaPendiente { get; private set; }
+
     private static Puerta logicaEnCurso;
     private bool UsaCircuito => acceso == Acceso.Logica || acceso == Acceso.LogicaVestibulo;
 
@@ -28,9 +32,7 @@ public class Puerta : MonoBehaviour, IInteractuable
         if (estaAbierta || GameManager.JuegoBloqueado) return;
         if (acceso == Acceso.SalaReuniones)
         {
-            if (!GameManager.sorpresaAbierta) return;
-            AbrirPuerta();
-            Finales.Cargar(Finales.Tipo.Happy);
+            if (GameManager.sorpresaAbierta) PreguntarEntrada();
             return;
         }
         if (UsaCircuito)
@@ -66,8 +68,47 @@ public class Puerta : MonoBehaviour, IInteractuable
     }
 
 
+    private void PreguntarEntrada()
+    {
+        if (confirmacion == null)
+        {
+            var prefab = Resources.Load<ConfirmacionBorrado>("ConfirmacionBorrado");
+            if (prefab == null || canvasConfirmacion == null)
+            {
+                Debug.LogError("Falta la interfaz de la sala de reuniones.", this);
+                return;
+            }
+            confirmacion = Instantiate(prefab, canvasConfirmacion, false);
+            confirmacion.name = "ConfirmacionSalaReuniones";
+            confirmacion.pregunta.text = "¿Quieres entrar a la sala de reuniones?";
+            confirmacion.si.onClick.AddListener(ConfirmarEntrada);
+            confirmacion.no.onClick.AddListener(CancelarEntrada);
+        }
+
+        EntradaPendiente = this;
+        confirmacion.gameObject.SetActive(true);
+        confirmacion.no.Select();
+        GameManager.AplicarEstadoGlobal();
+    }
+
+    public void CancelarEntrada()
+    {
+        if (EntradaPendiente != this) return;
+        EntradaPendiente = null;
+        if (confirmacion != null) confirmacion.gameObject.SetActive(false);
+        GameManager.AplicarEstadoGlobal();
+    }
+
+    private void ConfirmarEntrada()
+    {
+        if (EntradaPendiente != this || !GameManager.sorpresaAbierta) return;
+        AbrirPuerta();
+        Finales.Cargar(Finales.Tipo.Happy);
+    }
+
     private void OnDisable()
     {
+        if (EntradaPendiente == this) CancelarEntrada();
         if (logicaEnCurso == this) logicaEnCurso = null;
     }
 

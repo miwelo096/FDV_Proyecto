@@ -7,7 +7,8 @@ public class PuzzleAire : MonoBehaviour
     public GameObject[] etapas;
     public Image[] indicadores;
     public Text instruccion;
-    public Button cancelar, salir;
+    public Button cancelar;
+    [SerializeField] private VentanaRecompensa ventanaRecompensa;
 
     [Header("Cableado")]
     public Button[] izquierda, derecha;
@@ -35,7 +36,6 @@ public class PuzzleAire : MonoBehaviour
     private void Start()
     {
         cancelar.onClick.AddListener(Cerrar);
-        salir.onClick.AddListener(Cerrar);
         for (int i = 0; i < 3; i++)
         {
             int indice = i;
@@ -111,8 +111,8 @@ public class PuzzleAire : MonoBehaviour
             float radios = (ruedas[j].rect.width + ruedas[j - 1].rect.width) / 2;
             if (Mathf.Abs(distancia - radios) > 1f) return;
         }
-        DatosHoja.Buscar(gameObject.scene.name)?.MarcarResuelta(FindAnyObjectByType<Inventario>());
         Mostrar(3);
+        ventanaRecompensa.Mostrar();
     }
 
     private void Cerrar()

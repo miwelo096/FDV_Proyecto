@@ -4,6 +4,7 @@ using System.Collections;
 
 public class PuzzleBoardManager : MonoBehaviour
 {
+    [SerializeField] private VentanaRecompensa ventanaRecompensa;
     [SerializeField] // Lista de Sprites de las piezas
     private List<Sprite> originalSprites = new List<Sprite>(Constantes.FILASCOLUMNAS*Constantes.FILASCOLUMNAS);
 
@@ -226,16 +227,7 @@ public class PuzzleBoardManager : MonoBehaviour
         if (EstaOrdenado())
         {
             estaTerminado = true;
-            DatosHoja.Buscar(gameObject.scene.name)?.MarcarResuelta(FindAnyObjectByType<Inventario>());
-
-            yield return EsperarSinPausa(1f);
-
-            // Mostrar texto y autocerrar
-            GameManager.PuzzleCompletado(gameObject.scene, 1f);
-
-            yield return EsperarSinPausa(1f);
-            GameManager.SalirPuzzle(gameObject.scene);
-
+            ventanaRecompensa.Mostrar();
         }
     }
 
@@ -251,15 +243,5 @@ public class PuzzleBoardManager : MonoBehaviour
             if (boardState[i] >= boardState[i+1]) return false;
         }
         return true;
-    }
-
-    private IEnumerator EsperarSinPausa(float segundos)
-    {
-        while (segundos > 0f)
-        {
-            yield return null;
-            if (!PauseMenu.IsPaused && !InputManager.PausaPulsadaEsteFrame)
-                segundos -= Time.deltaTime;
-        }
     }
 }

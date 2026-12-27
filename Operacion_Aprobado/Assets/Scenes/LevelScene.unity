@@ -16863,6 +16863,10 @@ PrefabInstance:
       propertyPath: acceso
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3004420542537487779, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
+      propertyPath: canvasConfirmacion
+      value:
+      objectReference: {fileID: 1762019636}
     - target: {fileID: 6618688404102888535, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
       propertyPath: m_LocalPosition.x
       value: -413.2
