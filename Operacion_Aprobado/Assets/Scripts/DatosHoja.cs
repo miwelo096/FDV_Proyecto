@@ -6,6 +6,29 @@ public class DatosHoja : MonoBehaviour, IInteractuable
     [SerializeField, FormerlySerializedAs("canvasInteraccion")]
     private GameObject _canvasInteraccion;
     public string nombreEscenaMinijuego;
+    [SerializeField] private ObjetoMoneda recompensa;
+    public bool Resuelta { get; private set; }
+
+    public static DatosHoja Buscar(string escena)
+    {
+        foreach (var hoja in FindObjectsByType<DatosHoja>(FindObjectsInactive.Include))
+            if (hoja.nombreEscenaMinijuego == escena) return hoja;
+        return null;
+    }
+
+    public void MarcarResuelta(Inventario inventario)
+    {
+        if (Resuelta) return;
+        if (recompensa == null || inventario == null)
+        {
+            Debug.LogError($"Falta el inventario o la recompensa de {name}.", this);
+            return;
+        }
+
+        inventario.RecibirMoneda(recompensa);
+        Resuelta = true;
+        gameObject.SetActive(false);
+    }
     
     
     /// <summary>
@@ -13,7 +36,7 @@ public class DatosHoja : MonoBehaviour, IInteractuable
     /// </summary>
     public void Interactuar()
     {
-        GameManager.EntrarPuzzle(nombreEscenaMinijuego);
+        if (!Resuelta) GameManager.EntrarPuzzle(nombreEscenaMinijuego);
     }
     
     /// <summary>

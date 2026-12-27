@@ -27,6 +27,7 @@ public static class Constantes
     public const string ESCENATEST = "testScene";
     public const string ESCENADRACO = "PuzzleDracoScene";
     public const string ESCENAEDUROAM = "EduroamScene";
+    public const string ESCENAAIRE = "AireScene";
     public const string ESCENALOGICA = "LogicScene";
     public const string ESCENAVPN = "VPNScene";
 

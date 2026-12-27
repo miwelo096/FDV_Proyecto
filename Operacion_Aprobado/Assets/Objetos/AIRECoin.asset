@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28e59187e47648a2868b92fa2b384d51, type: 3}
+  m_Name: AIRECoin
+  m_EditorClassIdentifier: Assembly-CSharp::ObjetoMoneda
+  id: AIRECoin
+  descripcion: Un AIRECoin te concede no temer del frío o calor.
+  prefabSuelo: {fileID: 0}
+  spriteInventario: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  opcionesDisponibles: []
+  color: {r: 0.34, g: 0.83, b: 1, a: 1}

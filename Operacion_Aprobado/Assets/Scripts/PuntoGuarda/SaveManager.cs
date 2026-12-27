@@ -136,6 +136,7 @@ public class SaveManager : MonoBehaviour
 
         objetosRecogidos.Clear();
         GameManager.sorpresaAbierta = data.sorpresaAbierta;
+        if (data.puertaVestibuloAbierta) Puerta.BuscarLogica(vestibulo: true)?.DesbloquearLogica();
         if (data.puertaLogicaAbierta) Puerta.BuscarLogica()?.DesbloquearLogica();
         GameManager.eduroamConectado = data.eduroamConectado;
         GameManager.vpnConectado = data.vpnConectado;
@@ -156,6 +157,9 @@ public class SaveManager : MonoBehaviour
             else
                 Debug.LogWarning($"SaveManager: objeto desconocido en el guardado: '{id}'.", this);
         }
+        // El estado de la hoja recupera la moneda, incluso en partidas anteriores.
+        if (data.aireReparado) DatosHoja.Buscar(Constantes.ESCENAAIRE)?.MarcarResuelta(inventario);
+        if (data.dracoResuelto) DatosHoja.Buscar(Constantes.ESCENADRACO)?.MarcarResuelta(inventario);
         inventario.Interfaz.ActualizarInterfaz();
         Debug.Log($"Partida cargada: {data.saveName}", this);
     }
@@ -179,6 +183,9 @@ public class SaveManager : MonoBehaviour
             playerPosicion = player.transform.position,
             playerEstado = (int)movimiento.EstadoPlayer,
             sorpresaAbierta = GameManager.sorpresaAbierta,
+            aireReparado = DatosHoja.Buscar(Constantes.ESCENAAIRE)?.Resuelta == true,
+            dracoResuelto = DatosHoja.Buscar(Constantes.ESCENADRACO)?.Resuelta == true,
+            puertaVestibuloAbierta = Puerta.BuscarLogica(vestibulo: true)?.estaAbierta == true,
             puertaLogicaAbierta = Puerta.BuscarLogica()?.estaAbierta == true,
             eduroamConectado = GameManager.eduroamConectado,
             vpnConectado = GameManager.vpnConectado,
@@ -194,7 +201,7 @@ public class SaveManager : MonoBehaviour
                 Debug.LogError("SaveManager: el inventario contiene un objeto sin identificador.", this);
                 return null;
             }
-            data.inventarioItems.Add(objeto.id);
+            if (!(objeto is ObjetoMoneda)) data.inventarioItems.Add(objeto.id);
         }
         data.objetosRecogidos.AddRange(objetosRecogidos);
         return data;

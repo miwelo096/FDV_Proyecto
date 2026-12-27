@@ -36,6 +36,7 @@ public class InterfazObjeto : MonoBehaviour
         }
 
         imagenObjeto.sprite = objeto.spriteInventario;
+        if (objeto is ObjetoMoneda moneda) imagenObjeto.color = moneda.color;
         if (nombreObjeto != null) nombreObjeto.text = objeto.id;
         transform.localScale = Vector3.one;
         if (alPulsar != null) boton.onClick.RemoveListener(alPulsar);

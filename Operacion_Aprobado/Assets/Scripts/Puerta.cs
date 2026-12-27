@@ -4,7 +4,9 @@ public class Puerta : MonoBehaviour, IInteractuable
 {
     [SerializeField]
     private GameObject _canvasInteraccion;
-    private enum Acceso { Llave, SalaReuniones, Logica }
+    private enum Acceso { Llave, SalaReuniones, Logica, LogicaVestibulo }
+    private static Puerta logicaEnCurso;
+    private bool UsaCircuito => acceso == Acceso.Logica || acceso == Acceso.LogicaVestibulo;
 
     [Header("Configuración de la puerta")]
     [SerializeField] private Acceso acceso;
@@ -31,9 +33,10 @@ public class Puerta : MonoBehaviour, IInteractuable
             Finales.Cargar(Finales.Tipo.Happy);
             return;
         }
-        if (acceso == Acceso.Logica)
+        if (UsaCircuito)
         {
             GameManager.EntrarPuzzle(Constantes.ESCENALOGICA);
+            if (GameManager.InPuzzle) logicaEnCurso = this;
             return;
         }
 
@@ -63,16 +66,27 @@ public class Puerta : MonoBehaviour, IInteractuable
     }
 
 
-    public static Puerta BuscarLogica()
+    private void OnDisable()
     {
+        if (logicaEnCurso == this) logicaEnCurso = null;
+    }
+
+    public static void CompletarCircuito()
+    {
+        if (logicaEnCurso != null) logicaEnCurso.DesbloquearLogica();
+    }
+
+    public static Puerta BuscarLogica(bool vestibulo = false)
+    {
+        Acceso tipo = vestibulo ? Acceso.LogicaVestibulo : Acceso.Logica;
         foreach (Puerta puerta in FindObjectsByType<Puerta>(FindObjectsInactive.Include))
-            if (puerta.acceso == Acceso.Logica) return puerta;
+            if (puerta.acceso == tipo) return puerta;
         return null;
     }
 
     public void DesbloquearLogica()
     {
-        if (acceso == Acceso.Logica) AbrirPuerta();
+        if (UsaCircuito) AbrirPuerta();
     }
 
     void AbrirPuerta()

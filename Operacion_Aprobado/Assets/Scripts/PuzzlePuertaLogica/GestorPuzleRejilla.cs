@@ -221,7 +221,7 @@ public class GestorPuzleRejilla : MonoBehaviour
         if (!GameManager.InPuzzle) return;
 
         completado = true;
-        Puerta.BuscarLogica()?.DesbloquearLogica();
+        Puerta.CompletarCircuito();
         GameManager.PuzzleCompletado(gameObject.scene, 1f);
         StartCoroutine(VolverAlNivel());
     }

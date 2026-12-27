@@ -16,7 +16,10 @@ public class ClaseSave
     public int playerVidas;
     public int playerEstado;
     public bool sorpresaAbierta;
+    public bool aireReparado;
+    public bool dracoResuelto;
     public bool puertaLogicaAbierta;
+    public bool puertaVestibuloAbierta;
     public bool consultaIniciada;
     public bool eduroamConectado;
     public bool vpnConectado;

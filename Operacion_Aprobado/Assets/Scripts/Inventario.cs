@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
 
 
 [RequireComponent(typeof(Collider2D))]
@@ -13,6 +14,16 @@ public class Inventario : MonoBehaviour
 
     private List<Objeto> inventarioList = new();
 
+
+    // Las recompensas permanentes no consumen huecos de los objetos normales.
+    private int HuecosOcupados => inventarioList.Count(item => !(item is ObjetoMoneda));
+
+    public void RecibirMoneda(ObjetoMoneda moneda)
+    {
+        if (moneda == null || inventarioList.Contains(moneda)) return;
+        inventarioList.Add(moneda);
+        interfaz.ActualizarInterfaz();
+    }
 
     void Awake()
     {
@@ -84,7 +95,7 @@ public class Inventario : MonoBehaviour
             return false;
         }
 
-        if (inventarioList.Count >= Constantes.OBJETOSMAXIMOS)
+        if (HuecosOcupados >= Constantes.OBJETOSMAXIMOS)
         {
             return false;
         }
@@ -216,7 +227,7 @@ public class Inventario : MonoBehaviour
     public void AddObjetoDesdeSave(Objeto objeto)
     {
         if (objeto == null) return;
-        if (inventarioList.Count >= Constantes.OBJETOSMAXIMOS) return;
+        if (HuecosOcupados >= Constantes.OBJETOSMAXIMOS) return;
         inventarioList.Add(objeto);
     }
 }

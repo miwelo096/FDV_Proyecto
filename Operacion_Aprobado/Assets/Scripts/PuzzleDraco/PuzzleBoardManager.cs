@@ -155,7 +155,7 @@ public class PuzzleBoardManager : MonoBehaviour
         float posX = (column-1) * Constantes.SPACING;
         float posY = (1-row) * Constantes.SPACING;
 
-        return new Vector3(posX, posY, 0f);
+        return transform.position + new Vector3(posX, posY, 0f);
     }
 
     /// <summary>
@@ -226,6 +226,7 @@ public class PuzzleBoardManager : MonoBehaviour
         if (EstaOrdenado())
         {
             estaTerminado = true;
+            DatosHoja.Buscar(gameObject.scene.name)?.MarcarResuelta(FindAnyObjectByType<Inventario>());
 
             yield return EsperarSinPausa(1f);
 
