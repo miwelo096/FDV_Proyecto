@@ -15,6 +15,6 @@ MonoBehaviour:
   id: AIRECoin
   descripcion: Un AIRECoin te concede no temer del frío o calor.
   prefabSuelo: {fileID: 0}
-  spriteInventario: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  spriteInventario: {fileID: 21300000, guid: a9b89ea8e214422e92946d2dcee99300, type: 3}
   opcionesDisponibles: []
-  color: {r: 0.34, g: 0.83, b: 1, a: 1}
+  color: {r: 1, g: 1, b: 1, a: 1}

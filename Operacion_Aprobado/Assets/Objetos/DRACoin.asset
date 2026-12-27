@@ -15,6 +15,6 @@ MonoBehaviour:
   id: DRACoin
   descripcion: Con un DRACoin puedes cambiarlo por 10 puntos en DRACO
   prefabSuelo: {fileID: 0}
-  spriteInventario: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  spriteInventario: {fileID: -4707586076729565642, guid: b2a3c18c1a3549b45863a76d47217822, type: 3}
   opcionesDisponibles: []
-  color: {r: 1, g: 0.76, b: 0.23, a: 1}
+  color: {r: 1, g: 1, b: 1, a: 1}
