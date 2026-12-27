@@ -16,6 +16,7 @@ public class ClaseSave
     public int playerVidas;
     public int playerEstado;
     public bool sorpresaAbierta;
+    public bool puertaLogicaAbierta;
     public bool consultaIniciada;
     public bool eduroamConectado;
     public bool vpnConectado;

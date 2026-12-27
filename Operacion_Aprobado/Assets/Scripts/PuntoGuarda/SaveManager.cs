@@ -136,6 +136,7 @@ public class SaveManager : MonoBehaviour
 
         objetosRecogidos.Clear();
         GameManager.sorpresaAbierta = data.sorpresaAbierta;
+        if (data.puertaLogicaAbierta) Puerta.BuscarLogica()?.DesbloquearLogica();
         GameManager.eduroamConectado = data.eduroamConectado;
         GameManager.vpnConectado = data.vpnConectado;
         if (data.sceneName == Constantes.ESCENAPARADA)
@@ -178,6 +179,7 @@ public class SaveManager : MonoBehaviour
             playerPosicion = player.transform.position,
             playerEstado = (int)movimiento.EstadoPlayer,
             sorpresaAbierta = GameManager.sorpresaAbierta,
+            puertaLogicaAbierta = Puerta.BuscarLogica()?.estaAbierta == true,
             eduroamConectado = GameManager.eduroamConectado,
             vpnConectado = GameManager.vpnConectado,
             playerVidas = vidas.vidas

@@ -148,6 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 946e7cd038a937e488fb349720a296e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GestorPuzleRejilla
+  camaraPrincipal: {fileID: 964818732}
   nivelActual: {fileID: 11400000, guid: d1bcac27691782343bf7c5ca930a5b95, type: 2}
   espaciadoCelda: 1.5
   prefabNodo: {fileID: 8865360136822613784, guid: 93763d3c18e867142b35d7f99797f759, type: 3}
@@ -161,7 +162,7 @@ Transform:
   m_GameObject: {fileID: 418248071}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 200, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -181,7 +182,7 @@ GameObject:
   - component: {fileID: 964818734}
   m_Layer: 0
   m_Name: Main Camera
-  m_TagString: MainCamera
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -193,7 +194,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 964818730}
-  m_Enabled: 1
+  m_Enabled: 0
 --- !u!20 &964818732
 Camera:
   m_ObjectHideFlags: 0
@@ -203,7 +204,7 @@ Camera:
   m_GameObject: {fileID: 964818730}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
+  m_ClearFlags: 2
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
@@ -230,7 +231,7 @@ Camera:
   field of view: 60
   orthographic: 1
   orthographic size: 5
-  m_Depth: -1
+  m_Depth: 10
   m_CullingMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -254,7 +255,7 @@ Transform:
   m_GameObject: {fileID: 964818730}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.5, y: 2.2, z: -10}
+  m_LocalPosition: {x: 203.5, y: 2.2, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

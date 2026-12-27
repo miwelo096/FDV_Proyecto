@@ -13,20 +13,25 @@ public class GestorPuzleRejilla : MonoBehaviour
 
     private Dictionary<Vector2Int, NodoRejilla> mapaNodos = new Dictionary<Vector2Int, NodoRejilla>();
     private NodoRejilla nodoCerradura;
-    private Camera camaraPrincipal;
+    [SerializeField] private Camera camaraPrincipal;
+    private bool completado;
 
     private NodoRejilla nodoSeleccionado;
     private Dictionary<Collider2D, TipoNodo> opcionesActivas = new Dictionary<Collider2D, TipoNodo>();
 
     private void Start()
     {
-        camaraPrincipal = Camera.main;
+        // El tablero y su cámara están separados del mapa al cargar la escena aditivamente.
+        if (camaraPrincipal == null) camaraPrincipal = Camera.main;
+        // Los cambios de chips solo pertenecen a este intento.
+        nivelActual = Instantiate(nivelActual);
         if (materialLinea == null) materialLinea = new Material(Shader.Find("Sprites/Default"));
         CargarNivel(nivelActual);
     }
 
     private void Update()
     {
+        if (completado || PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         if (Pointer.current == null || !Pointer.current.press.wasPressedThisFrame) return;
 
         Vector2 posicionPantalla = Pointer.current.position.ReadValue();
@@ -119,7 +124,7 @@ public class GestorPuzleRejilla : MonoBehaviour
         // 1. Instanciar nodos
         foreach (var cfg in datos.nodos)
         {
-            Vector3 posicion = new Vector3(cfg.posicionRejilla.x * espaciadoCelda, cfg.posicionRejilla.y * espaciadoCelda, 0);
+            Vector3 posicion = transform.position + new Vector3(cfg.posicionRejilla.x * espaciadoCelda, cfg.posicionRejilla.y * espaciadoCelda, 0);
             NodoRejilla nodo = Instantiate(prefabNodo, posicion, Quaternion.identity, transform);
             nodo.name = $"{cfg.tipoNodo}_{cfg.posicionRejilla.x}_{cfg.posicionRejilla.y}";
             nodo.Inicializar(cfg, this, materialLinea);
@@ -209,10 +214,22 @@ public class GestorPuzleRejilla : MonoBehaviour
         actualizarColor(nodoOrigen.EstadoActual);
     }
 
-    public void ComprobarVictoria(){
-        if (nodoCerradura != null && nodoCerradura.EstadoActual)
-        {
-            Debug.Log("¡Puerta electrónica desbloqueada!");
-        }
+    public void ComprobarVictoria()
+    {
+        if (completado || nodoCerradura == null || !nodoCerradura.EstadoActual) return;
+        Debug.Log("¡Puerta electrónica desbloqueada!");
+        if (!GameManager.InPuzzle) return;
+
+        completado = true;
+        Puerta.BuscarLogica()?.DesbloquearLogica();
+        GameManager.PuzzleCompletado(gameObject.scene, 1f);
+        StartCoroutine(VolverAlNivel());
+    }
+
+    private System.Collections.IEnumerator VolverAlNivel()
+    {
+        yield return new WaitForSecondsRealtime(1f);
+        while (PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) yield return null;
+        GameManager.SalirPuzzle(gameObject.scene);
     }
 }
