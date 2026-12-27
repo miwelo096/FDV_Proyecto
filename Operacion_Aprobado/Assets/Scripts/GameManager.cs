@@ -16,7 +16,8 @@ public class GameManager : MonoBehaviour
     {
         get
         {
-            return ParadaAutobus.EnDialogo ||
+            return GestorDialogo.EnDialogo ||
+                    ParadaAutobus.EnDialogo ||
                     PauseMenu.IsPaused ||
                     InPuzzle ||
                     GuardadoMenu.IsPuntoGuardadoOpen ||
