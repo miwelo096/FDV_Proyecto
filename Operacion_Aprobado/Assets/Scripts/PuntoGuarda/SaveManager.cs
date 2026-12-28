@@ -16,11 +16,27 @@ public class SaveManager : MonoBehaviour
     private ClaseSave pendingLoad;
     public static List<string> objetosRecogidos = new List<string>();
 
+    // Estado que se conserva al cambiar de planta (LevelScene <-> LevelScene2).
+    // ultimoEstado: último estado aplicado; se usa para los datos de la otra planta.
+    // llegadaPlanta: estado al llegar por la escalera; si mueres, reapareces ahí.
+    private static ClaseSave ultimoEstado;
+    private static ClaseSave llegadaPlanta;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ReiniciarEstado()
     {
         Instance = null;
         objetosRecogidos.Clear();
+        ReiniciarPlantas();
+    }
+
+    /// <summary>
+    /// Olvida el estado entre plantas (nueva partida).
+    /// </summary>
+    public static void ReiniciarPlantas()
+    {
+        ultimoEstado = null;
+        llegadaPlanta = null;
     }
 
     private void Awake()
@@ -109,6 +125,46 @@ public class SaveManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Cambia de planta conservando inventario, monedas, vidas y progreso.
+    /// </summary>
+    ///
+    /// <param name="escena">Escena de destino</param>
+    /// <param name="llegada">Posición del jugador en la escena de destino</param>
+    public void CambiarDePlanta(string escena, Vector3 llegada)
+    {
+        if (string.IsNullOrWhiteSpace(escena) || !Application.CanStreamedLevelBeLoaded(escena))
+        {
+            Debug.LogError($"SaveManager: la escena '{escena}' no está en la build.", this);
+            return;
+        }
+
+        ClaseSave data = BuildCurrentSaveData();
+        if (data == null) return;
+        data.saveId = Guid.NewGuid().ToString();
+        data.saveName = "Cambio de planta";
+        data.sceneName = escena;
+        data.playerPosicion = llegada;
+        llegadaPlanta = data;
+
+        pendingLoad = data;
+        SceneManager.LoadScene(escena);
+    }
+
+    /// <summary>
+    /// Al morir: si se ha llegado a esta planta por la escalera, se reaparece
+    /// en la escalera con el estado de ese momento. Devuelve false si no aplica.
+    /// </summary>
+    public bool ReaparecerEnPlanta(string escenaActual)
+    {
+        if (llegadaPlanta == null || llegadaPlanta.sceneName != escenaActual) return false;
+
+        ClaseSave copia = JsonUtility.FromJson<ClaseSave>(JsonUtility.ToJson(llegadaPlanta));
+        pendingLoad = copia;
+        SceneManager.LoadScene(escenaActual);
+        return true;
+    }
+
     public void ApplyPendingLoad()
     {
         if (pendingLoad == null || SceneManager.GetActiveScene().name != pendingLoad.sceneName)
@@ -116,6 +172,9 @@ public class SaveManager : MonoBehaviour
 
         ClaseSave data = pendingLoad;
         pendingLoad = null;
+        ultimoEstado = data;
+        // Cargar una partida desde el menú anula la reaparición en la escalera.
+        if (data.saveName != "Cambio de planta") llegadaPlanta = null;
 
         if (ObjetoDataBase.Instance == null)
         {
@@ -161,6 +220,17 @@ public class SaveManager : MonoBehaviour
         // El estado de la hoja recupera la moneda, incluso en partidas anteriores.
         if (data.aireReparado) DatosHoja.Buscar(Constantes.ESCENAAIRE)?.MarcarResuelta(inventario);
         if (data.dracoResuelto) DatosHoja.Buscar(Constantes.ESCENADRACO)?.MarcarResuelta(inventario);
+        // En la planta superior no están las hojas: las monedas se recuperan de la lista.
+        if (data.monedas != null)
+        {
+            foreach (string id in data.monedas)
+            {
+                if (ObjetoDataBase.Instance.GetById(id) is ObjetoMoneda moneda)
+                    inventario.RecibirMoneda(moneda);
+                else
+                    Debug.LogWarning($"SaveManager: moneda desconocida en el guardado: '{id}'.", this);
+            }
+        }
         inventario.Interfaz.ActualizarInterfaz();
         Debug.Log($"Partida cargada: {data.saveName}", this);
     }
@@ -178,20 +248,26 @@ public class SaveManager : MonoBehaviour
             return null;
         }
 
+        // Lo que no está en esta planta se toma del último estado conocido.
+        ClaseSave previo = ultimoEstado;
         var silla = SillaProfesor.Buscar();
+        var hojaAire = DatosHoja.Buscar(Constantes.ESCENAAIRE);
+        var hojaDraco = DatosHoja.Buscar(Constantes.ESCENADRACO);
+        var puertaVestibulo = Puerta.BuscarLogica(vestibulo: true);
+        var puertaLogica = Puerta.BuscarLogica();
         ClaseSave data = new ClaseSave
         {
-            fallosTriqui = silla != null ? silla.FallosTriqui : 0,
-            triquiResuelto = silla != null && silla.gameObject.activeSelf,
-            solucionesObtenidas = silla != null && silla.SolucionesObtenidas,
+            fallosTriqui = silla != null ? silla.FallosTriqui : previo?.fallosTriqui ?? 0,
+            triquiResuelto = silla != null ? silla.gameObject.activeSelf : previo?.triquiResuelto == true,
+            solucionesObtenidas = silla != null ? silla.SolucionesObtenidas : previo?.solucionesObtenidas == true,
             sceneName = player.scene.name,
             playerPosicion = player.transform.position,
             playerEstado = (int)movimiento.EstadoPlayer,
             sorpresaAbierta = GameManager.sorpresaAbierta,
-            aireReparado = DatosHoja.Buscar(Constantes.ESCENAAIRE)?.Resuelta == true,
-            dracoResuelto = DatosHoja.Buscar(Constantes.ESCENADRACO)?.Resuelta == true,
-            puertaVestibuloAbierta = Puerta.BuscarLogica(vestibulo: true)?.estaAbierta == true,
-            puertaLogicaAbierta = Puerta.BuscarLogica()?.estaAbierta == true,
+            aireReparado = hojaAire != null ? hojaAire.Resuelta : previo?.aireReparado == true,
+            dracoResuelto = hojaDraco != null ? hojaDraco.Resuelta : previo?.dracoResuelto == true,
+            puertaVestibuloAbierta = puertaVestibulo != null ? puertaVestibulo.estaAbierta : previo?.puertaVestibuloAbierta == true,
+            puertaLogicaAbierta = puertaLogica != null ? puertaLogica.estaAbierta : previo?.puertaLogicaAbierta == true,
             eduroamConectado = GameManager.eduroamConectado,
             vpnConectado = GameManager.vpnConectado,
             playerVidas = vidas.vidas
@@ -206,7 +282,8 @@ public class SaveManager : MonoBehaviour
                 Debug.LogError("SaveManager: el inventario contiene un objeto sin identificador.", this);
                 return null;
             }
-            if (!(objeto is ObjetoMoneda)) data.inventarioItems.Add(objeto.id);
+            if (objeto is ObjetoMoneda) data.monedas.Add(objeto.id);
+            else data.inventarioItems.Add(objeto.id);
         }
         data.objetosRecogidos.AddRange(objetosRecogidos);
         return data;
@@ -262,6 +339,7 @@ public class SaveManager : MonoBehaviour
 
         data.inventarioItems ??= new List<string>();
         data.objetosRecogidos ??= new List<string>();
+        data.monedas ??= new List<string>();
         data.saveName ??= "Guardado";
         data.date ??= string.Empty;
         return data.inventarioItems.Count <= Constantes.OBJETOSMAXIMOS &&

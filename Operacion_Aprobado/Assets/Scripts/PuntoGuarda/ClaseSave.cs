@@ -31,6 +31,9 @@ public class ClaseSave
     // Inventario
     public List<string> inventarioItems = new List<string>();
 
+    // Monedas (DRACoin, AIRECoin...). Se guardan aparte porque no ocupan hueco.
+    public List<string> monedas = new List<string>();
+
     // Objetos recogidos
     public List<string> objetosRecogidos = new List<string>();
 

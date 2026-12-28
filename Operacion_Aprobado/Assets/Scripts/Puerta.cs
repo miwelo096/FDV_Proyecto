@@ -6,7 +6,7 @@ public class Puerta : MonoBehaviour, IInteractuable
 
     [SerializeField]
     private GameObject _canvasInteraccion;
-    private enum Acceso { Llave, SalaReuniones, Logica, LogicaVestibulo }
+    private enum Acceso { Llave, SalaReuniones, Logica, LogicaVestibulo, Monedas }
     [SerializeField] private RectTransform canvasConfirmacion;
     private ConfirmacionBorrado confirmacion;
     public static Puerta EntradaPendiente { get; private set; }
@@ -17,6 +17,8 @@ public class Puerta : MonoBehaviour, IInteractuable
     [Header("Configuración de la puerta")]
     [SerializeField] private Acceso acceso;
     public string idPuertaRequerida;
+    [Tooltip("Solo para Acceso = Monedas: ids de las monedas necesarias")]
+    public string[] monedasRequeridas = { "DRACoin", "AIRECoin" };
     public bool estaAbierta = false;
 
 
@@ -45,6 +47,25 @@ public class Puerta : MonoBehaviour, IInteractuable
         }
 
         Inventario inventarioJugador = FindAnyObjectByType<Inventario>();
+
+        if (acceso == Acceso.Monedas)
+        {
+            if (inventarioJugador == null)
+            {
+                Debug.LogError($"No se ha encontrado Inventario ({name})");
+                return;
+            }
+            if (TieneMonedas(inventarioJugador)) AbrirPuerta();
+            else
+            {
+                GestorDialogo.Mostrar(new[]
+                {
+                    LineaDialogo.Pensamiento("Esta puerta tiene una ranura con dos huecos... Parecen del tamaño de esas monedas tan raras."),
+                    LineaDialogo.Tutorial("Necesitas un DRACoin y un AIRECoin para abrir esta puerta.")
+                });
+            }
+            return;
+        }
 
         if (inventarioJugador != null)
         {
@@ -78,6 +99,25 @@ public class Puerta : MonoBehaviour, IInteractuable
         }
     }
 
+
+    private bool TieneMonedas(Inventario inventario)
+    {
+        if (monedasRequeridas == null) return true;
+        foreach (string id in monedasRequeridas)
+        {
+            bool encontrada = false;
+            foreach (Objeto item in inventario.listaInventario)
+            {
+                if (item is ObjetoMoneda moneda && moneda.id == id)
+                {
+                    encontrada = true;
+                    break;
+                }
+            }
+            if (!encontrada) return false;
+        }
+        return true;
+    }
 
     private void PreguntarEntrada()
     {

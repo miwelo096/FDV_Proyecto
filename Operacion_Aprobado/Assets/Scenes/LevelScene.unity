@@ -10543,7 +10543,6 @@ Transform:
   - {fileID: 402949615}
   - {fileID: 1445873645}
   - {fileID: 1967404392}
-  - {fileID: 1614775645}
   - {fileID: 1156504977}
   - {fileID: 2001000101}
   - {fileID: 2001000201}
@@ -10577,6 +10576,7 @@ Transform:
   - {fileID: 824502632}
   - {fileID: 946183073}
   - {fileID: 1556435830}
+  - {fileID: 1406768189}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &376712170
@@ -19154,92 +19154,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5942357301661804744, guid: 8b38e41ddb1ad4940805f7346943ea3d, type: 3}
   m_PrefabInstance: {fileID: 1609060769}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1614775644
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 373157989}
-    m_Modifications:
-    - target: {fileID: 527964199246183887, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4318688552715355932, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: objeto
-      value: 
-      objectReference: {fileID: 11400000, guid: 1c79e85f81471f9448f268f6c7919c41, type: 2}
-    - target: {fileID: 4318688552715355932, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: autoStart
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4318688552715355932, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: idObjetoCaido
-      value: L1_Llave_Deposito_1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -379.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -255.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7350093368411976363, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_Name
-      value: Llave_Deposito_1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7350093368411976363, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_Layer
-      value: 10
-      objectReference: {fileID: 0}
-    - target: {fileID: 7350093368411976363, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-      propertyPath: m_TagString
-      value: Item
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
---- !u!4 &1614775645 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4653806962004492707, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
-  m_PrefabInstance: {fileID: 1614775644}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1619826770
 GameObject:
   m_ObjectHideFlags: 0
@@ -24183,3 +24097,49 @@ SceneRoots:
   - {fileID: 7924200556665579709}
   - {fileID: 820446195}
   - {fileID: 152937399}
+--- !u!1001 &1441233255
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 373157989}
+    m_Modifications:
+    - target: {fileID: 6875931087838066149, guid: 15a1ac44afb14e919c2339e9d9c36513, type: 3}
+      propertyPath: m_Name
+      value: Escalera_Deposito_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6618688404102888535, guid: 15a1ac44afb14e919c2339e9d9c36513, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -391.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6618688404102888535, guid: 15a1ac44afb14e919c2339e9d9c36513, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -256.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6618688404102888535, guid: 15a1ac44afb14e919c2339e9d9c36513, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004420542537487779, guid: 15a1ac44afb14e919c2339e9d9c36513, type: 3}
+      propertyPath: escenaDestino
+      value: LevelScene2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004420542537487779, guid: 15a1ac44afb14e919c2339e9d9c36513, type: 3}
+      propertyPath: posicionLlegada.x
+      value: 11.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004420542537487779, guid: 15a1ac44afb14e919c2339e9d9c36513, type: 3}
+      propertyPath: posicionLlegada.y
+      value: -33.5
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 15a1ac44afb14e919c2339e9d9c36513, type: 3}
+--- !u!4 &1406768189 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6618688404102888535, guid: 15a1ac44afb14e919c2339e9d9c36513, type: 3}
+  m_PrefabInstance: {fileID: 1441233255}
+  m_PrefabAsset: {fileID: 0}

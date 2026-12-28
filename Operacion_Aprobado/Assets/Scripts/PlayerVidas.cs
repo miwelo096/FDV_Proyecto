@@ -56,7 +56,12 @@ public class PlayerVidas : MonoBehaviour
         if (vidas == 0)
         {
             SaveManager.objetosRecogidos.Clear();
-            if (SaveManager.Instance != null) SaveManager.Instance.CancelarCargaPendiente();
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.CancelarCargaPendiente();
+                // Si se llegó a esta planta por la escalera, se reaparece en ella.
+                if (SaveManager.Instance.ReaparecerEnPlanta(gameObject.scene.name)) return;
+            }
             SceneManager.LoadScene(gameObject.scene.name);
         }
     }

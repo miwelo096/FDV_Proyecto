@@ -56,6 +56,7 @@ public class ParadaAutobus : MonoBehaviour
         PuntoGuardado.tutorialMostrado = false;
         Puerta.tutorialMostrado = false;
         DatosHoja.pistaCesarMostrada = false;
+        SaveManager.ReiniciarPlantas();
         objetivo.text = "Acércate al autobús o a la puerta.";
         if (SaveManager.Instance != null &&
             SaveManager.Instance.EscenaPendienteDeCarga == gameObject.scene.name) return;
