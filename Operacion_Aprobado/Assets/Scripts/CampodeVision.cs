@@ -6,6 +6,9 @@ public class CampodeVision : MonoBehaviour
     public float angulo = 90f;
     public LayerMask obstaculos;
 
+    public static bool guardiaPresentado;
+    private const float DistanciaAviso = 6f;
+
      // Resultados calculados aquí; otros componentes solo pueden leerlos.
     public bool Viendo { get; private set; }
     public Transform Objetivo { get; private set; }
@@ -112,6 +115,20 @@ public class CampodeVision : MonoBehaviour
             avisoReferenciaAusente = false;
 
             Vector2 dir = objetivo.position - transform.position;
+
+            if (!guardiaPresentado && !GameManager.JuegoBloqueado && dir.magnitude <= DistanciaAviso)
+            {
+                guardiaPresentado = true;
+                GestorDialogo.Mostrar(new[]
+                {
+                    LineaDialogo.Pensamiento("¿Qué ha sido eso?"),
+                    LineaDialogo.Pensamiento("Mierda... Seguridad. No había pensado en ellos."),
+                    LineaDialogo.Pensamiento("Mejor que no me vea."),
+                    LineaDialogo.Tutorial("Necesito recordar que cuando corres… Se produce mucho sonido."),
+                    LineaDialogo.Tutorial("Te proporciono 3 vidas. Chico, que no te acerquen."),
+                    LineaDialogo.Tutorial("Si ves alguna mesa, puedes esconderte por debajo de ellas usando la tecla Shift Izquierdo.")
+                });
+            }
 
             Viendo = dir.magnitude <= distancia
                 && Vector2.Angle(transform.right, dir) <= angulo / 2f

@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Puerta : MonoBehaviour, IInteractuable
 {
+    public static bool tutorialMostrado;
+
     [SerializeField]
     private GameObject _canvasInteraccion;
     private enum Acceso { Llave, SalaReuniones, Logica, LogicaVestibulo }
@@ -59,6 +61,15 @@ public class Puerta : MonoBehaviour, IInteractuable
             if (tieneLlave)
             {
                 AbrirPuerta();
+            }
+            else if (!tutorialMostrado)
+            {
+                tutorialMostrado = true;
+                GestorDialogo.Mostrar(new[]
+                {
+                    LineaDialogo.Pensamiento("Esta puerta está cerrada… Tengo que encontrar la llave o, ¿acaso puedo intentar con técnicas de ganzúa?"),
+                    LineaDialogo.Tutorial("Algunas puertas solo se abren con la llave, la tendrás que buscar por el edificio. Otras se pueden abrir solucionando algunos puzzles de ganzúa. Ánimo.")
+                });
             }
         }
         else

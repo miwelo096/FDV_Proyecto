@@ -230,6 +230,6 @@ public class GestorPuzleRejilla : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(1f);
         while (PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) yield return null;
-        GameManager.SalirPuzzle(gameObject.scene);
+        GameManager.SalirPuzzle(gameObject.scene, () => GameManager.DialogoTrasPuzzle());
     }
 }

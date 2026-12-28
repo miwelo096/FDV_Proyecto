@@ -30,6 +30,7 @@ public class VentanaRecompensa : MonoBehaviour
     {
         if (PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame) return;
         salir.interactable = false;
-        GameManager.SalirPuzzle(gameObject.scene);
+        string monedaId = moneda != null ? moneda.id : null;
+        GameManager.SalirPuzzle(gameObject.scene, () => GameManager.DialogoTrasPuzzle(monedaId));
     }
 }

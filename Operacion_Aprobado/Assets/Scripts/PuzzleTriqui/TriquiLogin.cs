@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 
 public class TriquiLogin : MonoBehaviour
 {
+    private const int OrdenDialogo = 50;
+
     [Header("Paneles")]
     public GameObject panelVentanilla;
     public GameObject panelTerminal;
@@ -22,6 +24,27 @@ public class TriquiLogin : MonoBehaviour
     // 0: Pidiendo usuario, 1: Pidiendo "yes", 2: Pidiendo contraseña, 3: Terminal normal
     private int estadoLogin = 0;
     private bool enCarpetaSecreta = false;
+    private bool resuelto = false;
+    private bool falloMostrado;
+    private bool lsMostrado;
+    private bool ficheroMostrado;
+
+    private Canvas canvas;
+    private CanvasGroup grupo;
+    private int ordenCanvas;
+
+    private void OnEnable()
+    {
+        GestorDialogo.OnDialogoIniciado += Bloquear;
+        GestorDialogo.OnDialogoTerminado += Restaurar;
+    }
+
+    private void OnDisable()
+    {
+        GestorDialogo.OnDialogoIniciado -= Bloquear;
+        GestorDialogo.OnDialogoTerminado -= Restaurar;
+        if (canvas != null) canvas.sortingOrder = ordenCanvas;
+    }
 
     void Start()
     {
@@ -41,14 +64,56 @@ public class TriquiLogin : MonoBehaviour
         panelVentanilla.SetActive(false);
         panelTerminal.SetActive(false);
 
+        canvas = panelTerminal.GetComponentInParent<Canvas>(true);
+        if (canvas != null)
+        {
+            ordenCanvas = canvas.sortingOrder;
+            grupo = canvas.gameObject.GetComponent<CanvasGroup>();
+            if (grupo == null) grupo = canvas.gameObject.AddComponent<CanvasGroup>();
+        }
+
         // Configuramos el input para que al pulsar Enter se envíe el comando
         inputTerminal.onSubmit.AddListener(ProcesarComando);
         inputTerminal.ActivateInputField();
+
+        GestorDialogo.Pensar(null,
+            "Será mejor que me asegure de que tengo la clave correcta antes de introducirla. No puedo arriesgarme a estas alturas.");
+    }
+
+    private void Bloquear()
+    {
+        if (canvas != null) canvas.sortingOrder = OrdenDialogo;
+        if (grupo != null)
+        {
+            grupo.interactable = false;
+            grupo.blocksRaycasts = false;
+        }
+        if (inputTerminal != null)
+        {
+            inputTerminal.DeactivateInputField();
+            inputTerminal.interactable = false;
+        }
+    }
+
+    private void Restaurar()
+    {
+        if (canvas != null) canvas.sortingOrder = ordenCanvas;
+        if (grupo != null)
+        {
+            grupo.interactable = true;
+            grupo.blocksRaycasts = true;
+        }
+        if (inputTerminal != null)
+        {
+            inputTerminal.interactable = true;
+            if (panelTerminal != null && panelTerminal.activeInHierarchy)
+                inputTerminal.ActivateInputField();
+        }
     }
 
     void LateUpdate()
     {
-        if (PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame)
+        if (PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame || GestorDialogo.EnDialogo)
         {
             return;
         }
@@ -114,7 +179,8 @@ public class TriquiLogin : MonoBehaviour
 
     public void SalirEscena()
     {
-        GameManager.SalirPuzzle(gameObject.scene);
+        if (resuelto) GameManager.SalirPuzzle(gameObject.scene, () => GameManager.DialogoTrasPuzzle());
+        else GameManager.SalirPuzzle(gameObject.scene);
     }
 
     // LÓGICA DEL TERMINAL
@@ -122,7 +188,7 @@ public class TriquiLogin : MonoBehaviour
     public void ProcesarComando(string comando)
     {
         if (!isActiveAndEnabled || panelTerminal == null || !panelTerminal.activeInHierarchy ||
-            PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame ||
+            PauseMenu.IsPaused || InputManager.PausaPulsadaEsteFrame || GestorDialogo.EnDialogo ||
             string.IsNullOrWhiteSpace(comando)) return;
 
         // Escribimos lo que el jugador ha tecleado en la pantalla
@@ -169,6 +235,10 @@ public class TriquiLogin : MonoBehaviour
                 textoTerminal.text += "\nConexión establecida.\n";
                 textoTerminal.text += "Bienvenido a Triqui (triqui.fi.upm.es)\n> ";
                 estadoLogin = 3; // Pasamos al terminal normal
+                GestorDialogo.Pensar(null,
+                    "Por un momento pensé que todo esto iba a acabar aquí.",
+                    "Ahora a ver si me acuerdo de lo que nos enseñaron en clase de Sistemas Operativos.",
+                    "Lo primero será comprobar qué archivos y carpetas hay aquí.");
             }
             else
             {
@@ -176,6 +246,11 @@ public class TriquiLogin : MonoBehaviour
                 // Si falla, volvemos a pedir la contraseña
                 textoTerminal.text += "Permission denied, please try again.\n";
                 textoTerminal.text += "ZZZ.Z@triqui.fi.upm.es's password:\n> ";
+                if (!falloMostrado)
+                {
+                    falloMostrado = true;
+                    GestorDialogo.Pensar(null, "¡Joder! No era esa...");
+                }
             }
         }
         else if (estadoLogin == 3)
@@ -184,9 +259,25 @@ public class TriquiLogin : MonoBehaviour
             if (cmd == "ls")
             {
                 if (enCarpetaSecreta)
+                {
                     textoTerminal.text += "fichero.txt\n> ";
+                    if (!ficheroMostrado)
+                    {
+                        ficheroMostrado = true;
+                        GestorDialogo.Pensar(null,
+                            "Parece que hay un fichero de texto. ¿Qué contendrá? Recuerdo que había un comando para mostrar directamente el contenido de un fichero en el terminal...");
+                    }
+                }
                 else
+                {
                     textoTerminal.text += "Secreto\n> ";
+                    if (!lsMostrado)
+                    {
+                        lsMostrado = true;
+                        GestorDialogo.Pensar(null,
+                            "¿Una carpeta llamada “secreto”? Vaya, qué discreto... Quizá el profesor guarde ahí los documentos del examen. Tendré que echar un vistazo dentro.");
+                    }
+                }
             }
             else if (cmd == "cd secreto")
             {
@@ -204,6 +295,13 @@ public class TriquiLogin : MonoBehaviour
                         silla?.Desbloquear();
                         GameManager.PuzzleCompletado(gameObject.scene, 1f);
                     }
+                    if (!resuelto)
+                    {
+                        resuelto = true;
+                        GestorDialogo.Pensar(null,
+                            "¡Ahí está! No me lo puedo creer... ¿De verdad he llegado hasta aquí por un examen?",
+                            "Ahora va a casa, mañana apruebo de locos.");
+                    }
                 }
                 else
                     textoTerminal.text += "cat: fichero.txt: No such file or directory\n> ";
@@ -215,7 +313,7 @@ public class TriquiLogin : MonoBehaviour
         }
 
         inputTerminal.text = "";
-        inputTerminal.ActivateInputField();
+        if (!GestorDialogo.EnDialogo) inputTerminal.ActivateInputField();
 
     }
 

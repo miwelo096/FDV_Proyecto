@@ -49,6 +49,13 @@ public class ParadaAutobus : MonoBehaviour
     private void Start()
     {
         GameManager.eduroamConectado = GameManager.vpnConectado = GameManager.sorpresaAbierta = false;
+        GameManager.bienvenidaMostrada = false;
+        GameManager.panComidoMostrado = false;
+        CampodeVision.guardiaPresentado = false;
+        Inventario.tutorialLanzable = false;
+        PuntoGuardado.tutorialMostrado = false;
+        Puerta.tutorialMostrado = false;
+        DatosHoja.pistaCesarMostrada = false;
         objetivo.text = "Acércate al autobús o a la puerta.";
         if (SaveManager.Instance != null &&
             SaveManager.Instance.EscenaPendienteDeCarga == gameObject.scene.name) return;

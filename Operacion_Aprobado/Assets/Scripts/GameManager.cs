@@ -1,7 +1,9 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
+using System;
 using System.Collections;
+using System.Collections.Generic;
 
 public class GameManager : MonoBehaviour
 {
@@ -11,6 +13,8 @@ public class GameManager : MonoBehaviour
     public GameObject mainScene;
     public static bool vpnConectado = false;
     public static bool eduroamConectado = false;
+    public static bool bienvenidaMostrada = false;
+    public static bool panComidoMostrado = false;
 
     public static bool JuegoBloqueado
     {
@@ -39,6 +43,8 @@ public class GameManager : MonoBehaviour
         sorpresaAbierta = false;
         vpnConectado = false;
         eduroamConectado = false;
+        bienvenidaMostrada = false;
+        panComidoMostrado = false;
     }
 
     private void Awake()
@@ -99,12 +105,14 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded += PrepararInterfazPuzzle;
         SceneManager.sceneLoaded += CargarGuardados;
+        SceneManager.sceneLoaded += DialogoEntrada;
     }
 
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= PrepararInterfazPuzzle;
         SceneManager.sceneLoaded -= CargarGuardados;
+        SceneManager.sceneLoaded -= DialogoEntrada;
     }
 
     private void OnDestroy()
@@ -232,7 +240,7 @@ public class GameManager : MonoBehaviour
         GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "¡PUZZLE COMPLETADO!", style);
     }
 
-    public static void SalirPuzzle(Scene escenaPuzzle)
+    public static void SalirPuzzle(Scene escenaPuzzle, Action alTerminar = null)
     {
         if (cerrandoPuzzle || PauseMenu.IsPaused) return;
 
@@ -276,7 +284,7 @@ public class GameManager : MonoBehaviour
                     }
 
                     if (gm != null && gm.mainScene != null){AplicarEstadoGlobal();}Debug.Log($"[SalirPuzzle] eduroamConectado = {eduroamConectado}");
-                        
+                    alTerminar?.Invoke();
                 };
                 return;
             }
@@ -288,6 +296,37 @@ public class GameManager : MonoBehaviour
 
         InPuzzle = estadoAnterior;
         cerrandoPuzzle = false;
+    }
+
+    public static void DialogoTrasPuzzle(string monedaId = null)
+    {
+        List<LineaDialogo> lineas = new List<LineaDialogo>();
+
+        if (!panComidoMostrado)
+        {
+            panComidoMostrado = true;
+            lineas.Add(LineaDialogo.Pensamiento("¡Está pan comido para mí!"));
+        }
+        if (monedaId == "AIRECoin")
+            lineas.Add(LineaDialogo.Pensamiento("Me deberían pagar por esto… ¡¡¿¿Pero qué coño es un AIRECoin??!!"));
+        else if (monedaId == "DRACoin")
+            lineas.Add(LineaDialogo.Pensamiento("¿Y un solo DRACoin por resolver esto?"));
+
+        if (lineas.Count > 0) GestorDialogo.Mostrar(lineas.ToArray());
+    }
+
+    private void DialogoEntrada(Scene escena, LoadSceneMode modo)
+    {
+        if (modo != LoadSceneMode.Single || escena.name != Constantes.ESCENAPRINCIPAL || bienvenidaMostrada) return;
+
+        bienvenidaMostrada = true;
+        if (SaveManager.Instance != null && SaveManager.Instance.EscenaPendienteDeCarga == escena.name) return;
+
+        GestorDialogo.Mostrar(new[]
+        {
+            LineaDialogo.Pensamiento("Qué raro se hace estar aquí a estas horas..."),
+            LineaDialogo.Tutorial("¿Conseguirás robar con éxito el examen? ¿O tienes otra idea en mente? Tú decides.")
+        });
     }
 
     void CargarGuardados(Scene escena, LoadSceneMode modo)

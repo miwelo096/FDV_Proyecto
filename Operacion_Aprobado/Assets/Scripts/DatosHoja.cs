@@ -3,6 +3,8 @@ using UnityEngine.Serialization;
 
 public class DatosHoja : MonoBehaviour, IInteractuable
 {
+    public static bool pistaCesarMostrada;
+
     [SerializeField, FormerlySerializedAs("canvasInteraccion")]
     private GameObject _canvasInteraccion;
     public string nombreEscenaMinijuego;
@@ -45,6 +47,16 @@ public class DatosHoja : MonoBehaviour, IInteractuable
         if (Resuelta || GameManager.JuegoBloqueado) return;
         if (!string.IsNullOrWhiteSpace(textoNota))
         {
+            if (!pistaCesarMostrada)
+            {
+                pistaCesarMostrada = true;
+                GestorDialogo.Mostrar(new[]
+                {
+                    LineaDialogo.Pensamiento("Si no recuerdo mal… Esto es algo que he estudiado en STI."),
+                    LineaDialogo.Pensamiento("Puede que sea la contraseña del profe.")
+                }, MostrarNota);
+                return;
+            }
             MostrarNota();
             return;
         }

@@ -6,6 +6,8 @@ using System.Linq;
 [RequireComponent(typeof(Collider2D))]
 public class Inventario : MonoBehaviour
 {
+    public static bool tutorialLanzable;
+
     [SerializeField] private InterfazInventario interfaz;
 
     [SerializeField] private GameObject prefabObjetoCaido;
@@ -63,6 +65,16 @@ public class Inventario : MonoBehaviour
             objetoCaido.Recogido = true;
             if (!string.IsNullOrEmpty(objetoCaido.idObjetoCaido)) SaveManager.objetosRecogidos.Add(objetoCaido.idObjetoCaido);
             Destroy(collision.gameObject);
+
+            if (!tutorialLanzable && objetoCaido.Objeto is ObjetoLanzable)
+            {
+                tutorialLanzable = true;
+                GestorDialogo.Mostrar(new[]
+                {
+                    LineaDialogo.Pensamiento("Esto podría servirme para distraerlos."),
+                    LineaDialogo.Tutorial("Para preparar el lanzamiento de un objeto, pulsa Q. Para confirmar el lanzamiento, pulsa el botón izquierdo del ratón. Para cancelarlo, solo tiene que pulsar el botón derecho del ratón. Suerte.")
+                });
+            }
         }
     }
 
