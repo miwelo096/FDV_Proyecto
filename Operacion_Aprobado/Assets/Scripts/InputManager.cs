@@ -106,6 +106,7 @@ public class InputManager : MonoBehaviour
 
         PausaPulsadaEsteFrame = accionPausa.WasPressedThisFrame();
 
+        if (DatosHoja.NotaAbierta || SillaProfesor.MostrandoExamen) return;
         if (Puerta.EntradaPendiente != null)
         {
             if (PausaPulsadaEsteFrame) Puerta.EntradaPendiente.CancelarEntrada();

@@ -49,7 +49,7 @@ public class ParadaAutobus : MonoBehaviour
     private void Start()
     {
         GameManager.eduroamConectado = GameManager.vpnConectado = GameManager.sorpresaAbierta = false;
-        objetivo.text = "Usa el móvil desde el inventario (ESC) o acércate al autobús o a la puerta.";
+        objetivo.text = "Acércate al autobús o a la puerta.";
         if (SaveManager.Instance != null &&
             SaveManager.Instance.EscenaPendienteDeCarga == gameObject.scene.name) return;
 

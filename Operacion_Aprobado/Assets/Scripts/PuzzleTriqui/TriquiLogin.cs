@@ -169,11 +169,10 @@ public class TriquiLogin : MonoBehaviour
                 textoTerminal.text += "\nConexión establecida.\n";
                 textoTerminal.text += "Bienvenido a Triqui (triqui.fi.upm.es)\n> ";
                 estadoLogin = 3; // Pasamos al terminal normal
-                GameManager.PuzzleCompletado(gameObject.scene, 1f);
-
             }
             else
             {
+                SillaProfesor.Buscar()?.RegistrarFallo();
                 // Si falla, volvemos a pedir la contraseña
                 textoTerminal.text += "Permission denied, please try again.\n";
                 textoTerminal.text += "ZZZ.Z@triqui.fi.upm.es's password:\n> ";
@@ -197,7 +196,15 @@ public class TriquiLogin : MonoBehaviour
             else if (cmd == "cat fichero.txt")
             {
                 if (enCarpetaSecreta)
+                {
                     textoTerminal.text += "Pegado debajo de la silla...\n> ";
+                    var silla = SillaProfesor.Buscar();
+                    if (silla == null || !silla.gameObject.activeSelf)
+                    {
+                        silla?.Desbloquear();
+                        GameManager.PuzzleCompletado(gameObject.scene, 1f);
+                    }
+                }
                 else
                     textoTerminal.text += "cat: fichero.txt: No such file or directory\n> ";
             }

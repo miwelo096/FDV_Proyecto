@@ -18,6 +18,8 @@ public class GameManager : MonoBehaviour
         {
             return GestorDialogo.EnDialogo ||
                     ParadaAutobus.EnDialogo ||
+                    DatosHoja.NotaAbierta ||
+                    SillaProfesor.MostrandoExamen ||
                     Puerta.EntradaPendiente != null ||
                     PauseMenu.IsPaused ||
                     InPuzzle ||

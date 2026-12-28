@@ -136,6 +136,7 @@ public class SaveManager : MonoBehaviour
 
         objetosRecogidos.Clear();
         GameManager.sorpresaAbierta = data.sorpresaAbierta;
+        SillaProfesor.Buscar()?.Restaurar(data.triquiResuelto, data.solucionesObtenidas, data.fallosTriqui);
         if (data.puertaVestibuloAbierta) Puerta.BuscarLogica(vestibulo: true)?.DesbloquearLogica();
         if (data.puertaLogicaAbierta) Puerta.BuscarLogica()?.DesbloquearLogica();
         GameManager.eduroamConectado = data.eduroamConectado;
@@ -177,8 +178,12 @@ public class SaveManager : MonoBehaviour
             return null;
         }
 
+        var silla = SillaProfesor.Buscar();
         ClaseSave data = new ClaseSave
         {
+            fallosTriqui = silla != null ? silla.FallosTriqui : 0,
+            triquiResuelto = silla != null && silla.gameObject.activeSelf,
+            solucionesObtenidas = silla != null && silla.SolucionesObtenidas,
             sceneName = player.scene.name,
             playerPosicion = player.transform.position,
             playerEstado = (int)movimiento.EstadoPlayer,

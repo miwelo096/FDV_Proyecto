@@ -18,6 +18,9 @@ public class ClaseSave
     public bool sorpresaAbierta;
     public bool aireReparado;
     public bool dracoResuelto;
+    public bool triquiResuelto;
+    public int fallosTriqui;
+    public bool solucionesObtenidas;
     public bool puertaLogicaAbierta;
     public bool puertaVestibuloAbierta;
     public bool consultaIniciada;
