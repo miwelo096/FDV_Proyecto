@@ -214,6 +214,6 @@ public class ParadaAutobus : MonoBehaviour
                 });
             }
         }
-        objetivo.gameObject.SetActive(!GameManager.InPuzzle && !EnDialogo && !GestorDialogo.EnDialogo);
+        objetivo.transform.parent.gameObject.SetActive(!GameManager.InPuzzle && !EnDialogo && !GestorDialogo.EnDialogo);
     }
 }
