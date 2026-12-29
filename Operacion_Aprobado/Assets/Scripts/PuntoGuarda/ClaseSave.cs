@@ -3,6 +3,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [Serializable]
+public class EnemigoGuardado
+{
+    public string escena;
+    public string nombre;
+    public Vector3 posicion;
+    public float rotacion;
+}
+
+[Serializable]
 public class ClaseSave
 {
     // Datos de guardado
@@ -36,5 +45,8 @@ public class ClaseSave
 
     // Objetos recogidos
     public List<string> objetosRecogidos = new List<string>();
+
+    // Posiciones de los enemigos de cada planta
+    public List<EnemigoGuardado> enemigos = new List<EnemigoGuardado>();
 
 }

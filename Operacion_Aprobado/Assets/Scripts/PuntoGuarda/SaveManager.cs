@@ -207,6 +207,7 @@ public class SaveManager : MonoBehaviour
         player.transform.position = data.playerPosicion;
         movimiento.CambiarEstado((Player.Estados)data.playerEstado);
         vidas.SetVidas(data.playerVidas);
+        RestaurarEnemigos(data);
 
         inventario.LimpiarInventario();
         foreach (string id in data.inventarioItems)
@@ -286,7 +287,43 @@ public class SaveManager : MonoBehaviour
             else data.inventarioItems.Add(objeto.id);
         }
         data.objetosRecogidos.AddRange(objetosRecogidos);
+
+        if (previo != null && previo.enemigos != null)
+        {
+            foreach (EnemigoGuardado enemigo in previo.enemigos)
+            {
+                if (enemigo != null && enemigo.escena != data.sceneName)
+                    data.enemigos.Add(enemigo);
+            }
+        }
+        foreach (IaPatrol enemigo in FindObjectsByType<IaPatrol>(FindObjectsInactive.Include))
+        {
+            data.enemigos.Add(new EnemigoGuardado
+            {
+                escena = data.sceneName,
+                nombre = enemigo.name,
+                posicion = enemigo.transform.position,
+                rotacion = enemigo.transform.eulerAngles.z
+            });
+        }
         return data;
+    }
+
+    private static void RestaurarEnemigos(ClaseSave data)
+    {
+        if (data.enemigos == null || data.enemigos.Count == 0) return;
+
+        IaPatrol[] enemigos = FindObjectsByType<IaPatrol>(FindObjectsInactive.Include);
+        foreach (EnemigoGuardado guardado in data.enemigos)
+        {
+            if (guardado == null || guardado.escena != data.sceneName) continue;
+            foreach (IaPatrol enemigo in enemigos)
+            {
+                if (enemigo.name != guardado.nombre) continue;
+                enemigo.RestaurarPosicion(guardado.posicion, guardado.rotacion);
+                break;
+            }
+        }
     }
 
     private bool WriteSaveToDisk(ClaseSave data)
@@ -340,6 +377,12 @@ public class SaveManager : MonoBehaviour
         data.inventarioItems ??= new List<string>();
         data.objetosRecogidos ??= new List<string>();
         data.monedas ??= new List<string>();
+        data.enemigos ??= new List<EnemigoGuardado>();
+        data.enemigos.RemoveAll(e => e == null || string.IsNullOrWhiteSpace(e.nombre) ||
+            string.IsNullOrWhiteSpace(e.escena) ||
+            float.IsNaN(e.posicion.x) || float.IsInfinity(e.posicion.x) ||
+            float.IsNaN(e.posicion.y) || float.IsInfinity(e.posicion.y) ||
+            float.IsNaN(e.rotacion) || float.IsInfinity(e.rotacion));
         data.saveName ??= "Guardado";
         data.date ??= string.Empty;
         return data.inventarioItems.Count <= Constantes.OBJETOSMAXIMOS &&

@@ -160,11 +160,70 @@ public class IaPatrol : MonoBehaviour
         }
     }
 
+    public void RestaurarPosicion(Vector3 posicion, float rotacion)
+    {
+        AlertadoPorSonido = false;
+        veiaAlJugador = false;
+        isWaiting = false;
+        tiempoEsperaRestante = 0f;
+
+        if (!isActiveAndEnabled)
+        {
+            transform.position = posicion;
+            transform.rotation = Quaternion.Euler(0f, 0f, rotacion);
+            int indiceInactivo = BuscarWaypointMasCercano();
+            if (indiceInactivo >= 0) waypointactual = indiceInactivo;
+            return;
+        }
+
+        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = true;
+            agent.ResetPath();
+            if (!agent.Warp(posicion))
+                transform.position = posicion;
+        }
+        else
+        {
+            transform.position = posicion;
+        }
+
+        if (rb != null)
+        {
+            rb.position = posicion;
+            rb.MoveRotation(rotacion);
+        }
+        else
+        {
+            transform.rotation = Quaternion.Euler(0f, 0f, rotacion);
+        }
+
+        int indice = BuscarWaypointMasCercano();
+        if (indice >= 0) waypointactual = indice;
+    }
+
     public void RetomarEnWaypointMasCercano()
     {
         if (waypoints == null || waypoints.Length == 0 || agent == null ||
             !agent.isActiveAndEnabled || !agent.isOnNavMesh)
             return;
+
+        int indiceMasCercano = BuscarWaypointMasCercano();
+        if (indiceMasCercano == -1)
+            return;
+
+        waypointactual = indiceMasCercano;
+        isWaiting = false;
+        tiempoEsperaRestante = 0f;
+        agent.speed = Mathf.Max(0f, speed);
+        agent.stoppingDistance = 0f;
+        agent.isStopped = false;
+        agent.SetDestination(waypoints[waypointactual].position);
+    }
+
+    private int BuscarWaypointMasCercano()
+    {
+        if (waypoints == null || waypoints.Length == 0) return -1;
 
         int indiceMasCercano = -1;
         float menorDistanciaSqr = Mathf.Infinity;
@@ -182,17 +241,7 @@ public class IaPatrol : MonoBehaviour
                 indiceMasCercano = i;
             }
         }
-
-        if (indiceMasCercano == -1)
-            return;
-
-        waypointactual = indiceMasCercano;
-        isWaiting = false;
-        tiempoEsperaRestante = 0f;
-        agent.speed = Mathf.Max(0f, speed);
-        agent.stoppingDistance = 0f;
-        agent.isStopped = false;
-        agent.SetDestination(waypoints[waypointactual].position);
+        return indiceMasCercano;
     }
 
     public static void AlertarPorRuido(Vector2 origen, float radio)
