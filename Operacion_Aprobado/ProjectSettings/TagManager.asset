@@ -7,6 +7,7 @@ TagManager:
   - Enemy
   - Item
   - Interactivo
+  - SaveZone
   layers:
   - Default
   - TransparentFX
@@ -20,7 +21,7 @@ TagManager:
   - Sonidos
   - Item
   - Enemy
-  - 
+  - SaveZone
   - 
   - 
   - 
