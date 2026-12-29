@@ -1,14 +1,15 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
-using TMPro;
 
 public class Finales : MonoBehaviour
 {
     public enum Tipo { Moral, Happy, Bad, Hell, True }
     public GameObject moral, happy, bad, hell, verdadero;
+    [SerializeField] private GameObject pantallaTitulo;
+    [SerializeField] private GameObject[] titulos;
+    [SerializeField] private Button volver;
+    private Tipo tipoActual;
     private static Tipo? pendiente;
 
     public static void Cargar(Tipo final)
@@ -19,12 +20,14 @@ public class Finales : MonoBehaviour
 
     private void Awake()
     {
+        volver.onClick.AddListener(VolverInicio);
         if (pendiente.HasValue) Mostrar(pendiente.Value);
         pendiente = null;
     }
 
     public void Mostrar(Tipo final)
     {
+        tipoActual = final;
         moral.SetActive(final == Tipo.Moral);
         happy.SetActive(final == Tipo.Happy);
         bad.SetActive(final == Tipo.Bad);
@@ -89,64 +92,14 @@ public class Finales : MonoBehaviour
 
     private void MostrarTitulo()
     {
-        string titulo = verdadero.activeSelf ? "TRUE ENDING - TODO UN SUEÑO"
-            : moral.activeSelf ? "MORAL ENDING - OTRO DÍA NORMAL"
-            : bad.activeSelf ? "BAD ENDING - TE HAS JODIDO"
-            : hell.activeSelf ? "HELL ENDING - TE HAN PILLADO"
-            : "HAPPY ENDING - GOOD GUYS";
+        pantallaTitulo.SetActive(true);
+        foreach (GameObject titulo in titulos)
+            titulo.SetActive(titulo == titulos[(int)tipoActual]);
+        volver.Select();
+    }
 
-        GameObject pantalla = new GameObject("Título del final", typeof(RectTransform), typeof(Image));
-        pantalla.transform.SetParent(transform, false);
-        RectTransform fondo = (RectTransform)pantalla.transform;
-        fondo.anchorMin = Vector2.zero;
-        fondo.anchorMax = Vector2.one;
-        fondo.offsetMin = fondo.offsetMax = Vector2.zero;
-        pantalla.GetComponent<Image>().color = new Color(0.06f, 0.06f, 0.06f, 0.92f);
-
-        GameObject texto = new GameObject("Título", typeof(RectTransform), typeof(TextMeshProUGUI));
-        texto.transform.SetParent(fondo, false);
-        RectTransform tituloRect = (RectTransform)texto.transform;
-        tituloRect.anchorMin = new Vector2(0.08f, 0.48f);
-        tituloRect.anchorMax = new Vector2(0.92f, 0.74f);
-        tituloRect.offsetMin = tituloRect.offsetMax = Vector2.zero;
-        var etiqueta = texto.GetComponent<TextMeshProUGUI>();
-        etiqueta.text = titulo;
-        etiqueta.alignment = TextAlignmentOptions.Center;
-        etiqueta.color = Color.white;
-        etiqueta.fontStyle = FontStyles.Bold;
-        etiqueta.enableAutoSizing = true;
-        etiqueta.fontSizeMin = 18;
-        etiqueta.fontSizeMax = 48;
-        etiqueta.raycastTarget = false;
-
-        GameObject boton = new GameObject("Volver al Menu de Inicio", typeof(RectTransform), typeof(Image), typeof(Button));
-        boton.transform.SetParent(fondo, false);
-        RectTransform botonRect = (RectTransform)boton.transform;
-        botonRect.anchorMin = new Vector2(0.35f, 0.30f);
-        botonRect.anchorMax = new Vector2(0.65f, 0.40f);
-        botonRect.offsetMin = botonRect.offsetMax = Vector2.zero;
-        boton.GetComponent<Image>().color = new Color(0.92f, 0.92f, 0.92f);
-        Button accion = boton.GetComponent<Button>();
-        accion.targetGraphic = boton.GetComponent<Image>();
-        accion.onClick.AddListener(() => SceneManager.LoadScene(Constantes.ESCENAINICIO));
-
-        GameObject nombre = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
-        nombre.transform.SetParent(botonRect, false);
-        RectTransform nombreRect = (RectTransform)nombre.transform;
-        nombreRect.anchorMin = Vector2.zero;
-        nombreRect.anchorMax = Vector2.one;
-        nombreRect.offsetMin = nombreRect.offsetMax = Vector2.zero;
-        var etiquetaBoton = nombre.GetComponent<TextMeshProUGUI>();
-        etiquetaBoton.text = "Volver al Menu de Inicio";
-        etiquetaBoton.alignment = TextAlignmentOptions.Center;
-        etiquetaBoton.color = Color.black;
-        etiquetaBoton.enableAutoSizing = true;
-        etiquetaBoton.fontSizeMin = 12;
-        etiquetaBoton.fontSizeMax = 28;
-        etiquetaBoton.raycastTarget = false;
-
-        if (FindAnyObjectByType<EventSystem>() == null)
-            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-        EventSystem.current?.SetSelectedGameObject(boton);
+    private void VolverInicio()
+    {
+        SceneManager.LoadScene(Constantes.ESCENAINICIO);
     }
 }
