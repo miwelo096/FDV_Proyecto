@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!243 &-2792487215247712326
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Music
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: e4119f2cd25447447932b5f4028ccdfd
+  m_Children: []
+  m_Volume: e4e9e4302b9f6184a8f8e50d47194cbd
+  m_Pitch: dd241cb06dea63e418eb99ddd6dd0f05
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 4981924940382388577}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
+--- !u!241 &24100000
+AudioMixerController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Sonido
+  m_OutputGroup: {fileID: 0}
+  m_MasterGroup: {fileID: 24300002}
+  m_Snapshots:
+  - {fileID: 24500006}
+  m_StartSnapshot: {fileID: 24500006}
+  m_SuspendThreshold: -80
+  m_EnableSuspend: 1
+  m_UpdateMode: 0
+  m_ExposedParameters:
+  - guid: f4496c81c2e70cb4e9a85e03178afc19
+    name: Master
+  - guid: e4e9e4302b9f6184a8f8e50d47194cbd
+    name: Music
+  - guid: efdbb1742fc72a240a93953ccd5a3832
+    name: SFX
+  m_AudioMixerGroupViews:
+  - guids:
+    - 6b18cba78c948c64dae6adbb0ff50514
+    - e4119f2cd25447447932b5f4028ccdfd
+    - c1b6c03a7a4f7a249b132cb2b42dd512
+    name: View
+  m_CurrentViewIndex: 0
+  m_TargetSnapshot: {fileID: 24500006}
+--- !u!243 &24300002
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Master
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: 6b18cba78c948c64dae6adbb0ff50514
+  m_Children:
+  - {fileID: -2792487215247712326}
+  - {fileID: 4403387042058278136}
+  m_Volume: f4496c81c2e70cb4e9a85e03178afc19
+  m_Pitch: c82dddd3123581e4ca205a6e8402d51a
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 24400004}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
+--- !u!244 &24400004
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: c06feafa114d579499a7339e18bd1f90
+  m_EffectName: Attenuation
+  m_MixLevel: 8e62176ecee78034987b02b39bdc258f
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!245 &24500006
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Snapshot
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: e3bc2c0996ae4514b84794583cc9c91c
+  m_FloatValues: {}
+  m_TransitionOverrides: {}
+--- !u!243 &4403387042058278136
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SFX
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: c1b6c03a7a4f7a249b132cb2b42dd512
+  m_Children: []
+  m_Volume: efdbb1742fc72a240a93953ccd5a3832
+  m_Pitch: 0d8644b90fb582c48a9f9c93cea9addc
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 6611119893049975394}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
+--- !u!244 &4981924940382388577
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 31b2fce966967f44b9787a04d4bcdb6b
+  m_EffectName: Attenuation
+  m_MixLevel: db3805e617462d64db7e807b6ee336d2
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!244 &6611119893049975394
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 3f5b2c863f9a0834d92a476048bc8a5e
+  m_EffectName: Attenuation
+  m_MixLevel: fd7f339bba9f1dd4abe8b8c3f50c97a9
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
