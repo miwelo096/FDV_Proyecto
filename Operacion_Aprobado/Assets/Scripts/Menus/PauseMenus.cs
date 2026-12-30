@@ -25,6 +25,7 @@ public class PauseMenu : MonoBehaviour
 
     public InventarioMenu inventarioMenu;
     public LoadMenu loadMenu;
+    public OptionsMenu optionsMenu;
 
 
 
@@ -140,8 +141,29 @@ public class PauseMenu : MonoBehaviour
         {
             loadMenu.AlternarLoad();
         }
+        if (optionsMenu != null && OptionsMenu.IsOptionsOpen)
+        {
+            optionsMenu.AlternarOptions();
+        }
 
         if (inventarioMenu != null) inventarioMenu.AlternarInventario();
+    }
+
+
+    public void OnClickOptions()
+    {
+        if (!IsPaused || OptionsMenu.IsOptionsOpen) return;
+    
+        if (inventarioMenu != null && InventarioMenu.IsInventoryOpen)
+        {
+            inventarioMenu.AlternarInventario();
+        }
+        if (loadMenu != null && LoadMenu.IsLoadMenuOpen)
+        {
+            loadMenu.AlternarLoad();
+        }
+
+        if (optionsMenu != null) optionsMenu.AlternarOptions();
     }
 
     public void OnClickLoadMenu()
@@ -151,6 +173,10 @@ public class PauseMenu : MonoBehaviour
         if (inventarioMenu != null && InventarioMenu.IsInventoryOpen)
         {
             inventarioMenu.AlternarInventario();
+        }
+        if (optionsMenu != null && OptionsMenu.IsOptionsOpen)
+        {
+            optionsMenu.AlternarOptions();
         }
 
         if (loadMenu != null) loadMenu.AlternarLoad();
