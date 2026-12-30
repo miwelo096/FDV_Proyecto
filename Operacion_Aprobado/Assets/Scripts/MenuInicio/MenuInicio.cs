@@ -9,6 +9,7 @@ public class MenuInicio : MonoBehaviour
     [Header("Paneles de UI")]
     [SerializeField] private GameObject panelPrincipal; // El panel con Start, Load, Exit
     [SerializeField] private GameObject panelLoad;      // El panel que muestra la lista de guardados
+    [SerializeField] private GameObject panelOptions;   // El panel que muestra las opciones
 
     [Header("Botones Principales")]
     [SerializeField] private Button botonLoadGame; // Para desactivarlo si no hay partidas guardadas
@@ -25,7 +26,7 @@ public class MenuInicio : MonoBehaviour
         GameAsserts.IsValidReference(contenedorListaLoad, $"contenedorListaLoad ({name})");
         GameAsserts.IsValidReference(prefabBotonGuardado, $"prefabBotonGuardado ({name})");
 
-        if (panelPrincipal == null || panelLoad == null || botonLoadGame == null ||
+        if (panelPrincipal == null || panelLoad == null || panelOptions == null || botonLoadGame == null ||
             contenedorListaLoad == null || prefabBotonGuardado == null)
         {
             Debug.LogError("MenuInicio: faltan referencias de la interfaz.", this);
@@ -34,6 +35,7 @@ public class MenuInicio : MonoBehaviour
         }
         panelPrincipal.SetActive(true);
         panelLoad.SetActive(false);
+        panelOptions.SetActive(false);
 
         // Si no hay guardados, desactivamos el botón de Load Game
         ActualizarEstadoBotonLoad();
@@ -74,6 +76,12 @@ public class MenuInicio : MonoBehaviour
         RellenarListaDeCarga();
     }
 
+    public void OnClickOptions()
+    {
+        panelPrincipal.SetActive(false);
+        panelOptions.SetActive(true);
+    }
+
     public void OnClickExitGame()
     {
         Application.Quit();
@@ -102,10 +110,16 @@ public class MenuInicio : MonoBehaviour
     }
 
     // Botón para volver atrás desde el panel de carga al menú principal
-    public void OnClickVolverAtras()
+    public void OnClickLoadVolverAtras()
     {
         panelLoad.SetActive(false);
         panelPrincipal.SetActive(true);
         ActualizarEstadoBotonLoad();
+    }
+
+    public void OnClickOptionsVolverAtras()
+    {
+        panelOptions.SetActive(false);
+        panelPrincipal.SetActive(true);
     }
 }
