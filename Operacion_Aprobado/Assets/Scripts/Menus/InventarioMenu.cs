@@ -13,7 +13,7 @@ public class InventarioMenu : MonoBehaviour
     {
         IsInventoryOpen = false;
 
-        GameAsserts.IsValidReference(inventoryPanel, $"inventaryPanel ({name})");
+        GameAsserts.IsValidReference(inventoryPanel, $"inventoryPanel ({name})");
 
         if (inventoryPanel == null)
         {
@@ -40,7 +40,7 @@ public class InventarioMenu : MonoBehaviour
         }
         else
         {
-            CerrarIventario();
+            CerrarInventario();
         }
     }
 
@@ -58,7 +58,7 @@ public class InventarioMenu : MonoBehaviour
     /// <summary>
     /// Cierra el panel del inventario.
     /// </summary>
-    void CerrarIventario()
+    void CerrarInventario()
     {
         if (inventoryPanel == null) return;
 
