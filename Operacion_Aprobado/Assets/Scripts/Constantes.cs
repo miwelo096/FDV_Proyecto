@@ -87,4 +87,12 @@ public static class Constantes
     public const int FILASCOLUMNAS = 3;
     public const float SPACING = 2.1f;
     public const float VELOCIDADDESPLAZAMIENTO = 15f;
+
+
+
+    // Constantes de VolumeSettings
+    public const string MASTERPREFKEY = "MasterVolumeValue";
+    public const string MUSICPREFKEY = "MusicVolumeValue";
+    public const string SFXPREFKEY = "SFXVolumeValue";
+    public const float DEFAULTVOLUME = 75f;
 }
