@@ -3,6 +3,10 @@ using UnityEngine.SceneManagement;
 
 public class PlayerVidas : MonoBehaviour
 {
+    [Header("Sonido")]
+    [SerializeField] private AudioSource golpes;
+    [SerializeField] private AudioClip golpe;
+
     public int vidas { get; private set; }
     private float tiempoInvulnerable = 0f;
 
@@ -52,6 +56,8 @@ public class PlayerVidas : MonoBehaviour
 
         vidas = Mathf.Max(vidas - 1, 0);
         tiempoInvulnerable = Constantes.TIEMPOINVULNERABLE;
+
+        if (golpes != null && golpe != null) golpes.PlayOneShot(golpe);
 
         if (vidas == 0)
         {

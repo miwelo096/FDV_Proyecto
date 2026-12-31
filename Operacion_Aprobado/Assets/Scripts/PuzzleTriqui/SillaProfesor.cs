@@ -6,6 +6,8 @@ public class SillaProfesor : MonoBehaviour, IInteractuable
     [SerializeField] private GameObject aviso;
     [SerializeField] private GameObject ventana;
     [SerializeField] private Button confirmar;
+    [SerializeField] private AudioSource musica;
+    [SerializeField] private AudioClip sonidoExamen;
 
     public GameObject canvasInteraccion => aviso;
     public bool SolucionesObtenidas { get; private set; }
@@ -48,6 +50,7 @@ public class SillaProfesor : MonoBehaviour, IInteractuable
         if (!isActiveAndEnabled || SolucionesObtenidas || GameManager.JuegoBloqueado) return;
         abierta = this;
         aviso.SetActive(false);
+        if (!ventana.activeSelf && musica != null && sonidoExamen != null) musica.PlayOneShot(sonidoExamen);
         ventana.SetActive(true);
         confirmar.Select();
         GameManager.AplicarEstadoGlobal();

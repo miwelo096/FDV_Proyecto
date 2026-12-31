@@ -30,6 +30,10 @@ public class Player : MonoBehaviour
 
     private PlayerEsconderse playerEsconderse;
 
+    [Header("Sonido")]
+    [SerializeField] private AudioSource pasos;
+    [SerializeField] private float pitchCorriendo = 1.45f;
+
 
 
 
@@ -60,12 +64,15 @@ public class Player : MonoBehaviour
             if (playerRB != null)
                 playerRB.linearVelocity = Vector2.zero;
 
+            ActualizarPasos();
             return;
         }
 
         entradaMovimiento = InputManager.Movimiento;
 
         playerEsconderse.escondido();
+
+        ActualizarPasos();
     }
 
     void FixedUpdate()
@@ -202,6 +209,25 @@ public class Player : MonoBehaviour
      *******************/
 
 
+
+    /// <summary>
+    /// Reproduce en bucle el sonido de pasos mientras el jugador se mueve.
+    /// </summary>
+    private void ActualizarPasos()
+    {
+        if (pasos == null || playerRB == null) return;
+
+        // Solo de pie (andando o corriendo): agachado va rastrando, sin pasos.
+        bool enMarcha = !GameManager.JuegoBloqueado &&
+            (EstadoPlayer == Estados.Andando || EstadoPlayer == Estados.Corriendo) &&
+            playerRB.linearVelocity.sqrMagnitude > 0.01f;
+
+        // Correr suena más apretado (cadencia más rápida), andar más pausado.
+        pasos.pitch = EstadoPlayer == Estados.Corriendo ? pitchCorriendo : 1f;
+
+        if (enMarcha && !pasos.isPlaying) pasos.Play();
+        else if (!enMarcha && pasos.isPlaying) pasos.Stop();
+    }
 
     /// <summary>
     /// Cambia el estado del Player
