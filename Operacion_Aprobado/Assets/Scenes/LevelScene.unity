@@ -17028,7 +17028,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3004420542537487779, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
       propertyPath: pistaSinLlave
-      value: El despacho del profesor está cerrado con llave... La llave tiene que estar arriba, en la sala de profesores. Tendré que subir por la escalera del depósito de libros.
+      value: El despacho del profesor está cerrado con llave... La llave tiene que estar arriba, en la sala de profesores. Tendré que subir por el ascensor.
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
