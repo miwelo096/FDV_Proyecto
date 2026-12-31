@@ -15,6 +15,7 @@ public class SaveManager : MonoBehaviour
     public List<ClaseSave> allSaves = new List<ClaseSave>();
     private ClaseSave pendingLoad;
     public static List<string> objetosRecogidos = new List<string>();
+    public static List<string> puertasAbiertas = new List<string>();
 
     // Estado que se conserva al cambiar de planta (LevelScene <-> LevelScene2).
     // ultimoEstado: último estado aplicado; se usa para los datos de la otra planta.
@@ -37,6 +38,7 @@ public class SaveManager : MonoBehaviour
     {
         ultimoEstado = null;
         llegadaPlanta = null;
+        puertasAbiertas.Clear();
     }
 
     private void Awake()
@@ -204,6 +206,9 @@ public class SaveManager : MonoBehaviour
             FindAnyObjectByType<ParadaAutobus>()?.RestaurarConsulta(data);
         objetosRecogidos.AddRange(data.objetosRecogidos);
         EliminarObjetosRecogidos(data.objetosRecogidos);
+        puertasAbiertas.Clear();
+        puertasAbiertas.AddRange(data.puertasAbiertas);
+        Puerta.RestaurarAbiertas(puertasAbiertas);
         player.transform.position = data.playerPosicion;
         movimiento.CambiarEstado((Player.Estados)data.playerEstado);
         vidas.SetVidas(data.playerVidas);
@@ -287,6 +292,7 @@ public class SaveManager : MonoBehaviour
             else data.inventarioItems.Add(objeto.id);
         }
         data.objetosRecogidos.AddRange(objetosRecogidos);
+        data.puertasAbiertas.AddRange(puertasAbiertas);
 
         if (previo != null && previo.enemigos != null)
         {
@@ -377,6 +383,7 @@ public class SaveManager : MonoBehaviour
         data.inventarioItems ??= new List<string>();
         data.objetosRecogidos ??= new List<string>();
         data.monedas ??= new List<string>();
+        data.puertasAbiertas ??= new List<string>();
         data.enemigos ??= new List<EnemigoGuardado>();
         data.enemigos.RemoveAll(e => e == null || string.IsNullOrWhiteSpace(e.nombre) ||
             string.IsNullOrWhiteSpace(e.escena) ||

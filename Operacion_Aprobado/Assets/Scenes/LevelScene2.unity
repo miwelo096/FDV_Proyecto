@@ -12168,10 +12168,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 373157989}
     m_Modifications:
-    - target: {fileID: 3004420542537487779, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
-      propertyPath: idPuertaRequerida
-      value: Llave
-      objectReference: {fileID: 0}
     - target: {fileID: 6618688404102888535, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
       propertyPath: m_LocalPosition.x
       value: -378.2
@@ -12187,6 +12183,18 @@ PrefabInstance:
     - target: {fileID: 6875931087838066149, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
       propertyPath: m_Name
       value: Puerta_PasilloTrasero_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004420542537487779, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
+      propertyPath: acceso
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004420542537487779, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
+      propertyPath: ladoApertura.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004420542537487779, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
+      propertyPath: ladoApertura.y
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

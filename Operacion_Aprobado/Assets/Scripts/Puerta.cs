@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Puerta : MonoBehaviour, IInteractuable
@@ -6,7 +7,7 @@ public class Puerta : MonoBehaviour, IInteractuable
 
     [SerializeField]
     private GameObject _canvasInteraccion;
-    private enum Acceso { Llave, SalaReuniones, Logica, LogicaVestibulo, Monedas }
+    private enum Acceso { Llave, SalaReuniones, Logica, LogicaVestibulo, Monedas, UnSentido }
     [SerializeField] private RectTransform canvasConfirmacion;
     private ConfirmacionBorrado confirmacion;
     public static Puerta EntradaPendiente { get; private set; }
@@ -17,8 +18,12 @@ public class Puerta : MonoBehaviour, IInteractuable
     [Header("Configuración de la puerta")]
     [SerializeField] private Acceso acceso;
     public string idPuertaRequerida;
+    [Tooltip("Solo para Acceso = Llave: pensamiento que aparece si el jugador no tiene la llave")]
+    [TextArea] public string pistaSinLlave;
     [Tooltip("Solo para Acceso = Monedas: ids de las monedas necesarias")]
     public string[] monedasRequeridas = { "DRACoin", "AIRECoin" };
+    [Tooltip("Solo para Acceso = UnSentido: lado desde el que se abre (p. ej. (0, 1) = desde arriba)")]
+    [SerializeField] private Vector2 ladoApertura = Vector2.up;
     public bool estaAbierta = false;
 
 
@@ -43,6 +48,19 @@ public class Puerta : MonoBehaviour, IInteractuable
         {
             GameManager.EntrarPuzzle(Constantes.ESCENALOGICA);
             if (GameManager.InPuzzle) logicaEnCurso = this;
+            return;
+        }
+
+        if (acceso == Acceso.UnSentido)
+        {
+            if (JugadorEnLadoApertura()) AbrirPuerta();
+            else
+            {
+                GestorDialogo.Mostrar(new[]
+                {
+                    LineaDialogo.Pensamiento("No hay manera de abrirla desde aquí... Parece que esta puerta solo se abre desde el otro lado.")
+                });
+            }
             return;
         }
 
@@ -83,14 +101,17 @@ public class Puerta : MonoBehaviour, IInteractuable
             {
                 AbrirPuerta();
             }
-            else if (!tutorialMostrado)
+            else
             {
-                tutorialMostrado = true;
-                GestorDialogo.Mostrar(new[]
+                List<LineaDialogo> lineas = new List<LineaDialogo>();
+                if (!tutorialMostrado)
                 {
-                    LineaDialogo.Pensamiento("Esta puerta está cerrada… Tengo que encontrar la llave o, ¿acaso puedo intentar con técnicas de ganzúa?"),
-                    LineaDialogo.Tutorial("Algunas puertas solo se abren con la llave, la tendrás que buscar por el edificio. Otras se pueden abrir solucionando algunos puzzles de ganzúa. Ánimo.")
-                });
+                    tutorialMostrado = true;
+                    lineas.Add(LineaDialogo.Pensamiento("Esta puerta está cerrada… Tengo que encontrar la llave o, ¿acaso puedo intentar con técnicas de ganzúa?"));
+                    lineas.Add(LineaDialogo.Tutorial("Algunas puertas solo se abren con la llave, la tendrás que buscar por el edificio. Otras se pueden abrir solucionando algunos puzzles de ganzúa. Ánimo."));
+                }
+                if (!string.IsNullOrWhiteSpace(pistaSinLlave)) lineas.Add(LineaDialogo.Pensamiento(pistaSinLlave));
+                if (lineas.Count > 0) GestorDialogo.Mostrar(lineas.ToArray());
             }
         }
         else
@@ -99,6 +120,14 @@ public class Puerta : MonoBehaviour, IInteractuable
         }
     }
 
+
+    private bool JugadorEnLadoApertura()
+    {
+        GameObject jugador = GameObject.FindGameObjectWithTag(Constantes.PLAYERTAG);
+        if (jugador == null) return false;
+        Vector2 haciaJugador = jugador.transform.position - transform.position;
+        return Vector2.Dot(haciaJugador, ladoApertura) > 0f;
+    }
 
     private bool TieneMonedas(Inventario inventario)
     {
@@ -181,9 +210,27 @@ public class Puerta : MonoBehaviour, IInteractuable
         if (UsaCircuito) AbrirPuerta();
     }
 
+    /// <summary>
+    /// Identificador único de la puerta (escena + nombre) para el guardado.
+    /// </summary>
+    public string IdGuardado => gameObject.scene.name + "/" + name;
+
+    /// <summary>
+    /// Abre las puertas de la escena cuyo identificador esté en la lista.
+    /// </summary>
+    public static void RestaurarAbiertas(ICollection<string> ids)
+    {
+        if (ids == null || ids.Count == 0) return;
+        foreach (Puerta puerta in FindObjectsByType<Puerta>(FindObjectsInactive.Include))
+        {
+            if (!puerta.estaAbierta && ids.Contains(puerta.IdGuardado)) puerta.AbrirPuerta();
+        }
+    }
+
     void AbrirPuerta()
     {
         estaAbierta = true;
+        if (!SaveManager.puertasAbiertas.Contains(IdGuardado)) SaveManager.puertasAbiertas.Add(IdGuardado);
         if (_canvasInteraccion != null) _canvasInteraccion.SetActive(false);
 
         gameObject.SetActive(false);

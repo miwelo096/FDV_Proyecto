@@ -46,6 +46,9 @@ public class ClaseSave
     // Objetos recogidos
     public List<string> objetosRecogidos = new List<string>();
 
+    // Puertas abiertas de todas las plantas ("Escena/NombrePuerta")
+    public List<string> puertasAbiertas = new List<string>();
+
     // Posiciones de los enemigos de cada planta
     public List<EnemigoGuardado> enemigos = new List<EnemigoGuardado>();
 

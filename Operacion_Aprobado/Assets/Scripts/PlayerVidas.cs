@@ -56,6 +56,7 @@ public class PlayerVidas : MonoBehaviour
         if (vidas == 0)
         {
             SaveManager.objetosRecogidos.Clear();
+            SaveManager.puertasAbiertas.Clear();
             if (SaveManager.Instance != null)
             {
                 SaveManager.Instance.CancelarCargaPendiente();
