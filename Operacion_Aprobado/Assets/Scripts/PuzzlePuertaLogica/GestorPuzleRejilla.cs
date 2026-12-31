@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 
 public class GestorPuzleRejilla : MonoBehaviour
 {
+    public static DatosNivelLogico NivelPendiente;
+
     [Header("Configuración y Prefab")]
     [SerializeField] private DatosNivelLogico nivelActual;
     [SerializeField] private float espaciadoCelda = 1.5f;
@@ -19,12 +21,20 @@ public class GestorPuzleRejilla : MonoBehaviour
     private NodoRejilla nodoSeleccionado;
     private Dictionary<Collider2D, TipoNodo> opcionesActivas = new Dictionary<Collider2D, TipoNodo>();
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ReiniciarEstado()
+    {
+        NivelPendiente = null;
+    }
+
     private void Start()
     {
         // El tablero y su cámara están separados del mapa al cargar la escena aditivamente.
         if (camaraPrincipal == null) camaraPrincipal = Camera.main;
         // Los cambios de chips solo pertenecen a este intento.
-        nivelActual = Instantiate(nivelActual);
+        DatosNivelLogico datos = NivelPendiente != null ? NivelPendiente : nivelActual;
+        NivelPendiente = null;
+        nivelActual = Instantiate(datos);
         if (materialLinea == null) materialLinea = new Material(Shader.Find("Sprites/Default"));
         CargarNivel(nivelActual);
     }

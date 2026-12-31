@@ -17,6 +17,7 @@ public class Puerta : MonoBehaviour, IInteractuable
 
     [Header("Configuración de la puerta")]
     [SerializeField] private Acceso acceso;
+    [SerializeField] private DatosNivelLogico nivelCircuito;
     public string idPuertaRequerida;
     [Tooltip("Solo para Acceso = Llave: pensamiento que aparece si el jugador no tiene la llave")]
     [TextArea] public string pistaSinLlave;
@@ -46,8 +47,10 @@ public class Puerta : MonoBehaviour, IInteractuable
         }
         if (UsaCircuito)
         {
+            GestorPuzleRejilla.NivelPendiente = nivelCircuito;
             GameManager.EntrarPuzzle(Constantes.ESCENALOGICA);
             if (GameManager.InPuzzle) logicaEnCurso = this;
+            else GestorPuzleRejilla.NivelPendiente = null;
             return;
         }
 

@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f1f6bc97740ca7044812d42ed38fd199, type: 3}
-  m_Name: Nivel_01 1
+  m_Name: Nivel_02
   m_EditorClassIdentifier: Assembly-CSharp::DatosNivelLogico
   nodos:
   - posicionRejilla: {x: 0, y: 2}
@@ -31,9 +31,16 @@ MonoBehaviour:
     - {x: 0, y: 2}
     - {x: 0, y: 0}
   - posicionRejilla: {x: 4, y: 1}
-    tipoNodo: 8
+    tipoNodo: 6
     estadoInicial: 0
     estaBloqueado: 0
     coordenadasEntrada:
     - {x: 2, y: 1}
-  chipsDisponibles: 03000000i
+    - {x: 0, y: 2}
+  - posicionRejilla: {x: 6, y: 1}
+    tipoNodo: 8
+    estadoInicial: 0
+    estaBloqueado: 0
+    coordenadasEntrada:
+    - {x: 4, y: 1}
+  chipsDisponibles: 07000000i

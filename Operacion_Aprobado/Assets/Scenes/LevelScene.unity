@@ -19352,6 +19352,10 @@ PrefabInstance:
       propertyPath: acceso
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 3004420542537487779, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
+      propertyPath: nivelCircuito
+      value: 
+      objectReference: {fileID: 11400000, guid: d1bcac27691782343bf7c5ca930a5b95, type: 2}
     - target: {fileID: 6618688404102888535, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.0326
@@ -24944,6 +24948,10 @@ PrefabInstance:
       propertyPath: acceso
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 3004420542537487779, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
+      propertyPath: nivelCircuito
+      value: 
+      objectReference: {fileID: 11400000, guid: b9179e6b066d18f4489ca850103a5c12, type: 2}
     - target: {fileID: 6618688404102888535, guid: 99647d4fbc13b0345af008ef2390e2fa, type: 3}
       propertyPath: m_LocalScale.x
       value: 2
