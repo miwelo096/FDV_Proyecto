@@ -94,5 +94,5 @@ public static class Constantes
     public const string MASTERPREFKEY = "MasterVolumeValue";
     public const string MUSICPREFKEY = "MusicVolumeValue";
     public const string SFXPREFKEY = "SFXVolumeValue";
-    public const float DEFAULTVOLUME = 75f;
+    public const float DEFAULTVOLUME = 0.75f;
 }
