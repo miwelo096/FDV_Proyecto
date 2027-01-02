@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class Puerta : MonoBehaviour, IInteractuable
 {
@@ -18,6 +19,8 @@ public class Puerta : MonoBehaviour, IInteractuable
     [Header("Configuración de la puerta")]
     [SerializeField] private Acceso acceso;
     [SerializeField] private DatosNivelLogico nivelCircuito;
+    [SerializeField] private AudioClip sonidoAbrir;
+    [SerializeField] private AudioMixerGroup grupoSFX;
     public string idPuertaRequerida;
     [Tooltip("Solo para Acceso = Llave: pensamiento que aparece si el jugador no tiene la llave")]
     [TextArea] public string pistaSinLlave;
@@ -226,17 +229,30 @@ public class Puerta : MonoBehaviour, IInteractuable
         if (ids == null || ids.Count == 0) return;
         foreach (Puerta puerta in FindObjectsByType<Puerta>(FindObjectsInactive.Include))
         {
-            if (!puerta.estaAbierta && ids.Contains(puerta.IdGuardado)) puerta.AbrirPuerta();
+            if (!puerta.estaAbierta && ids.Contains(puerta.IdGuardado)) puerta.AbrirPuerta(false);
         }
     }
 
-    void AbrirPuerta()
+    void AbrirPuerta(bool conSonido = true)
     {
         estaAbierta = true;
         if (!SaveManager.puertasAbiertas.Contains(IdGuardado)) SaveManager.puertasAbiertas.Add(IdGuardado);
         if (_canvasInteraccion != null) _canvasInteraccion.SetActive(false);
+        if (conSonido && sonidoAbrir != null) SonarApertura();
 
         gameObject.SetActive(false);
+    }
+
+    void SonarApertura()
+    {
+        // el objeto se desactiva justo despues, asi que el sonido va en uno temporal
+        GameObject go = new GameObject("SonidoPuerta");
+        go.transform.position = transform.position;
+        AudioSource fuente = go.AddComponent<AudioSource>();
+        fuente.outputAudioMixerGroup = grupoSFX;
+        fuente.spatialBlend = 0f;
+        fuente.PlayOneShot(sonidoAbrir);
+        Destroy(go, sonidoAbrir.length + 0.1f);
     }
 
     /// <summary>

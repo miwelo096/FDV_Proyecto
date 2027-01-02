@@ -10,6 +10,10 @@ public class Inventario : MonoBehaviour
 
     [SerializeField] private InterfazInventario interfaz;
 
+    [Header("Sonido")]
+    [SerializeField] private AudioSource sonidos;
+    [SerializeField] private AudioClip sonidoRecoger;
+
     [SerializeField] private GameObject prefabObjetoCaido;
 
     [SerializeField] private List<Objeto> objetosIniciales = new();
@@ -64,6 +68,7 @@ public class Inventario : MonoBehaviour
         {
             objetoCaido.Recogido = true;
             if (!string.IsNullOrEmpty(objetoCaido.idObjetoCaido)) SaveManager.objetosRecogidos.Add(objetoCaido.idObjetoCaido);
+            if (sonidos != null && sonidoRecoger != null) sonidos.PlayOneShot(sonidoRecoger);
             Destroy(collision.gameObject);
 
             if (!tutorialLanzable && objetoCaido.Objeto is ObjetoLanzable)

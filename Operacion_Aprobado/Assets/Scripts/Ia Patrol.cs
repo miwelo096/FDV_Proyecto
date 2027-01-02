@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.AI;
 
 public class IaPatrol : MonoBehaviour
@@ -10,6 +11,8 @@ public class IaPatrol : MonoBehaviour
     public float distanciaLlegada = 0.2f;
     [SerializeField] private float velocidadPersecucion = 3.5f;
     [SerializeField] private float distanciaMinimaPersecucion = 0f;
+    [SerializeField] private AudioClip sonidoDeteccion;
+    [SerializeField] private AudioMixerGroup grupoSFX;
 
     private bool isWaiting;
     private float tiempoEsperaRestante;
@@ -38,6 +41,18 @@ public class IaPatrol : MonoBehaviour
 
         agent.updateRotation = false;
         agent.updateUpAxis = false;
+    }
+
+    void SonarDeteccion()
+    {
+        if (sonidoDeteccion == null) return;
+        GameObject go = new GameObject("SonidoDeteccion");
+        go.transform.position = transform.position;
+        AudioSource fuente = go.AddComponent<AudioSource>();
+        fuente.outputAudioMixerGroup = grupoSFX;
+        fuente.spatialBlend = 0f;
+        fuente.PlayOneShot(sonidoDeteccion);
+        Destroy(go, sonidoDeteccion.length + 0.1f);
     }
 
     private void OnEnable()
@@ -79,6 +94,7 @@ public class IaPatrol : MonoBehaviour
 
         if (campodeVision.Viendo && campodeVision.Objetivo != null)
         {
+            if (!veiaAlJugador) SonarDeteccion();
             AlertadoPorSonido = false;
             veiaAlJugador = true;
             isWaiting = false;

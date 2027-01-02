@@ -374,5 +374,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Puerta
   _canvasInteraccion: {fileID: 1355673279501371871}
+  sonidoAbrir: {fileID: 8300000, guid: 5c670eeb6b4f4fba884d7bc6b14b296d, type: 3}
+  grupoSFX: {fileID: 4403387042058278136, guid: 58eb0c7bb8bab80489f327e63ef06159, type: 0}
   idPuertaRequerida: 
   estaAbierta: 0

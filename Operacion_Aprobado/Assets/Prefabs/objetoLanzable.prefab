@@ -170,4 +170,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 379ed38348634164b917b88c6faa2b80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjetoSonido
+  sonidoRotura: {fileID: 8300000, guid: 3b0bb538de8e43baa6bdf46738684f53, type: 3}
+  grupoSFX: {fileID: 4403387042058278136, guid: 58eb0c7bb8bab80489f327e63ef06159, type: 0}
   ondaSonoraPrefab: {fileID: 4541929967776722699, guid: 1a4fcea01e82f934b85d23753ac9f3c6, type: 3}

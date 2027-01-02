@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 3068646161555986694}
   - component: {fileID: 1862862701954961932}
   - component: {fileID: 8466301032671433070}
+  - component: {fileID: 8466301032671433071}
   - component: {fileID: 381419673790523515}
   m_Layer: 6
   m_Name: Player
@@ -206,8 +207,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87a6352ac3d735641bf1f571f1fa6fcc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerVidas
-  golpes: {fileID: 8466301032671433070}
-  golpe: {fileID: 8300000, guid: 5fb03d9d909143f09e13c23aefd4b9d2, type: 3}
+  golpes: {fileID: 8466301032671433071}
+  golpe: {fileID: 8300000, guid: 8a309d22f1d5470cba0bde0301261a0d, type: 3}
+  muerte: {fileID: 8300000, guid: 1a378e7d6dec412ca4b46319f499da7c, type: 3}
 --- !u!114 &1819368757980216263
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -232,6 +234,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f26aeb6c88fe74592a89e2734f2f8a1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inventario
+  sonidos: {fileID: 8466301032671433071}
+  sonidoRecoger: {fileID: 8300000, guid: 9414b91307084375abba9a7b9e501485, type: 3}
   interfaz: {fileID: 0}
   prefabObjetoCaido: {fileID: 7350093368411976363, guid: 3ebe2fd79b5d34d9ebf70ed30b5a8ff0, type: 3}
   objetosIniciales:
@@ -262,6 +266,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 48299635ba1aea343906a19bb487b62c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LanzarObjeto
+  sonidos: {fileID: 8466301032671433071}
+  sonidoLanzar: {fileID: 8300000, guid: fdcad5823b2748089a8756c56dee94a3, type: 3}
   puntoDeLanzamiento: {fileID: 7512625967275316461}
 --- !u!114 &1862862701954961932
 MonoBehaviour:
@@ -291,6 +297,103 @@ AudioSource:
   m_Volume: 1
   m_Pitch: 1
   Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!82 &8466301032671433071
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 472259274601246814}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 4403387042058278136, guid: 58eb0c7bb8bab80489f327e63ef06159, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0

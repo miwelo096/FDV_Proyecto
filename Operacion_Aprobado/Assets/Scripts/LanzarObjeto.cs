@@ -3,6 +3,10 @@ using UnityEngine.EventSystems;
 
 public class LanzarObjeto : MonoBehaviour
 {
+    [Header("Sonido")]
+    [SerializeField] private AudioSource sonidos;
+    [SerializeField] private AudioClip sonidoLanzar;
+
     // Posición desde la que se lanza un objeto
     [SerializeField] private Transform puntoDeLanzamiento;
     // Inventario del jugador
@@ -315,6 +319,7 @@ public class LanzarObjeto : MonoBehaviour
             return;
         }
 
+        if (sonidos != null && sonidoLanzar != null) sonidos.PlayOneShot(sonidoLanzar);
         ResetearEstado();
     }
 

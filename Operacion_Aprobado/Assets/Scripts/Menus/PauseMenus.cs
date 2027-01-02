@@ -82,6 +82,7 @@ public class PauseMenu : MonoBehaviour
             return;
 
         IsPaused = true;
+        SonidoUI.Reproducir("SFX/sfx_sounds_pause1_in");
 
         GameManager.AplicarEstadoGlobal();
 
@@ -120,6 +121,7 @@ public class PauseMenu : MonoBehaviour
         }
 
         IsPaused = false;
+        SonidoUI.Reproducir("SFX/sfx_sounds_pause1_out");
 
         GameManager.AplicarEstadoGlobal();
 

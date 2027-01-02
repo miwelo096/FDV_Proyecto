@@ -1,9 +1,14 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class ObjetoSonido : MonoBehaviour
 {
     // Prefab de la onda sonora
     [SerializeField] private GameObject ondaSonoraPrefab;
+
+    [Header("Sonido")]
+    [SerializeField] private AudioClip sonidoRotura;
+    [SerializeField] private AudioMixerGroup grupoSFX;
 
     private bool yaEmitido = false;
     private float tiempoVidaRestante = 2f;
@@ -103,6 +108,17 @@ public class ObjetoSonido : MonoBehaviour
         }
 
         IaPatrol.AlertarPorRuido(origenSonido, radioSonido);
+
+        if (sonidoRotura != null)
+        {
+            GameObject go = new GameObject("SonidoRotura");
+            go.transform.position = transform.position;
+            AudioSource fuente = go.AddComponent<AudioSource>();
+            fuente.outputAudioMixerGroup = grupoSFX;
+            fuente.spatialBlend = 0f;
+            fuente.PlayOneShot(sonidoRotura);
+            Destroy(go, sonidoRotura.length + 0.1f);
+        }
 
         Destroy(gameObject);
     }

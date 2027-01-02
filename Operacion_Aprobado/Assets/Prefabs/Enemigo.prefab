@@ -207,6 +207,8 @@ MonoBehaviour:
   distanciaLlegada: 0.2
   velocidadPersecucion: 3.5
   distanciaMinimaPersecucion: 0
+  sonidoDeteccion: {fileID: 8300000, guid: 7d7aadc8e88542e7aec54b992546853e, type: 3}
+  grupoSFX: {fileID: 4403387042058278136, guid: 58eb0c7bb8bab80489f327e63ef06159, type: 0}
 --- !u!195 &8528658440654133834
 NavMeshAgent:
   m_ObjectHideFlags: 0

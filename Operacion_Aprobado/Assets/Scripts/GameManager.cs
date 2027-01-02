@@ -217,6 +217,7 @@ public class GameManager : MonoBehaviour
 
         gm.mostrandoPanelCompletado = true;
         gm.temporizadorCierre = segundosMensaje;
+        SonidoUI.ReproducirExito();
     }
 
     // Dibuja el texto directamente en pantalla sin fondo

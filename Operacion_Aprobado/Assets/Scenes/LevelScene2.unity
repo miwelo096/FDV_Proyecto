@@ -7939,14 +7939,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4969952244916536749, guid: a93ac6fffe8bc4f598501ada48a88efe, type: 3}
-      propertyPath: golpe
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 4969952244916536749, guid: a93ac6fffe8bc4f598501ada48a88efe, type: 3}
-      propertyPath: golpes
-      value: 
-      objectReference: {fileID: 0}
     - target: {fileID: 8406502044235570308, guid: a93ac6fffe8bc4f598501ada48a88efe, type: 3}
       propertyPath: interfaz
       value: 

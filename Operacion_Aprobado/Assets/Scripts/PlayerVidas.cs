@@ -6,6 +6,7 @@ public class PlayerVidas : MonoBehaviour
     [Header("Sonido")]
     [SerializeField] private AudioSource golpes;
     [SerializeField] private AudioClip golpe;
+    [SerializeField] private AudioClip muerte;
 
     public int vidas { get; private set; }
     private float tiempoInvulnerable = 0f;
@@ -57,20 +58,39 @@ public class PlayerVidas : MonoBehaviour
         vidas = Mathf.Max(vidas - 1, 0);
         tiempoInvulnerable = Constantes.TIEMPOINVULNERABLE;
 
-        if (golpes != null && golpe != null) golpes.PlayOneShot(golpe);
-
         if (vidas == 0)
         {
-            SaveManager.objetosRecogidos.Clear();
-            SaveManager.puertasAbiertas.Clear();
-            if (SaveManager.Instance != null)
-            {
-                SaveManager.Instance.CancelarCargaPendiente();
-                // Si se llegó a esta planta por la escalera, se reaparece en ella.
-                if (SaveManager.Instance.ReaparecerEnPlanta(gameObject.scene.name)) return;
-            }
-            SceneManager.LoadScene(gameObject.scene.name);
+            StartCoroutine(Morir());
+            return;
         }
+
+        if (golpes != null && golpe != null) golpes.PlayOneShot(golpe);
+    }
+
+    private System.Collections.IEnumerator Morir()
+    {
+        float espera = 0.1f;
+        if (golpes != null && muerte != null)
+        {
+            golpes.PlayOneShot(muerte);
+            espera = muerte.length + 0.15f;
+        }
+        else if (golpes != null && golpe != null)
+        {
+            golpes.PlayOneShot(golpe);
+        }
+
+        yield return new WaitForSeconds(espera);
+
+        SaveManager.objetosRecogidos.Clear();
+        SaveManager.puertasAbiertas.Clear();
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.CancelarCargaPendiente();
+            // Si se llegó a esta planta por la escalera, se reaparece en ella.
+            if (SaveManager.Instance.ReaparecerEnPlanta(gameObject.scene.name)) yield break;
+        }
+        SceneManager.LoadScene(gameObject.scene.name);
     }
 
     public void SetVidas(int valor)
